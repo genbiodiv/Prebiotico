@@ -13,7 +13,6 @@ interface TrajectoryDrawerProps {
   currentSeed: string;
   depth: ExplanationDepth;
   lang: Language;
-  dockCollapsed: boolean;
   onSelectPreset: (preset: TrajectoryPreset) => void;
   onApplyCustomSeed: (seed: string) => void;
   onResetTimeline: () => void;
@@ -24,7 +23,6 @@ export const TrajectoryDrawer: React.FC<TrajectoryDrawerProps> = ({
   currentSeed,
   depth,
   lang,
-  dockCollapsed,
   onSelectPreset,
   onApplyCustomSeed,
   onResetTimeline,
@@ -48,11 +46,7 @@ export const TrajectoryDrawer: React.FC<TrajectoryDrawerProps> = ({
       onWheel={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
-      className={`pointer-events-auto fixed right-4 sm:right-6 top-[78px] sm:top-[84px] z-30 w-[min(340px,calc(100vw-32px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden transition-all duration-150 ${
-        dockCollapsed
-          ? 'max-h-[min(600px,calc(100dvh-144px))]'
-          : 'max-h-[min(540px,calc(100dvh-250px))]'
-      }`}
+      className="pointer-events-auto max-h-full w-[min(344px,calc(100vw-24px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden"
     >
       <div className="shrink-0 px-4 py-3 border-b border-[#ede8df]/10 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#f3ede2]">{ui.trajectoryDrawer.title}</h2>

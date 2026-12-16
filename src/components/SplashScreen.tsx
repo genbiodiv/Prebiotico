@@ -90,15 +90,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           data-testid="splash-scroll-body"
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y sim-scroll px-6 py-5 sm:px-9 sm:py-6"
         >
-          {/* Hero Title & Bruce Damer Mental Model Narrative */}
+          {/* Hero Title, Opening Question & Narrative */}
           <div>
             <h1
               id="splash-title"
-              className="font-display text-4xl sm:text-[46px] leading-[1.05] font-medium tracking-[0.015em] text-[#f5efe4] [text-wrap:balance]"
+              className="font-display text-4xl sm:text-[46px] leading-[1.04] font-medium tracking-[0.015em] text-[#f5efe4] [text-wrap:balance]"
             >
               {s.title}
             </h1>
-            <p className="mt-1.5 text-sm sm:text-[15px] text-[#d6a868] font-normal">
+            <p className="mt-2 font-display italic text-xl sm:text-[24px] leading-snug text-[#e2b36f] [text-wrap:balance]">
               {s.subtitle}
             </p>
 

@@ -19,7 +19,6 @@ interface ConditionsPanelProps {
   focusedPond: PondId;
   depth: ExplanationDepth;
   lang: Language;
-  dockCollapsed: boolean;
   onChangeControls: (next: EnvironmentalControls) => void;
   onSelectPond: (pondId: PondId) => void;
   onClose: () => void;
@@ -39,7 +38,6 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   focusedPond,
   depth,
   lang,
-  dockCollapsed,
   onChangeControls,
   onSelectPond,
   onClose,
@@ -61,11 +59,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
       onWheel={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
-      className={`pointer-events-auto fixed right-4 sm:right-6 top-[78px] sm:top-[82px] z-30 w-[min(368px,calc(100vw-32px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden transition-all duration-150 ${
-        dockCollapsed
-          ? 'max-h-[min(620px,calc(100dvh-144px))]'
-          : 'max-h-[min(560px,calc(100dvh-248px))]'
-      }`}
+      className="pointer-events-auto max-h-full w-[min(360px,calc(100vw-24px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden"
     >
       {/* Sticky Header */}
       <div className="px-4 py-2.5 border-b border-[#ede8df]/10 shrink-0 flex items-center justify-between gap-2">

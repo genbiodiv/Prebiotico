@@ -28,6 +28,7 @@ export interface UiStrings {
   seaShort: string;
   topBar: {
     conditions: string;
+    experiments: string;
     notes: string;
     seeds: string;
     guide: string;
@@ -41,9 +42,22 @@ export interface UiStrings {
     scaleBarAria: string;
     envAria: string;
     conditionsTitle: string;
+    experimentsTitle: (seed: string) => string;
     notesTitle: string;
     seedsTitle: (seed: string) => string;
     guideTitle: string;
+    musicOn: string;
+    musicOff: string;
+    musicOnTitle: string;
+    musicOffTitle: string;
+  };
+  counter: {
+    ariaLabel: string;
+    title: string;
+    protocells: string;
+    marineCells: string;
+    polymers: string;
+    notesAction: string;
   };
   dock: {
     showControls: string;
@@ -124,8 +138,9 @@ const UI_EN: UiStrings = {
   seaShort: 'Sea',
   topBar: {
     conditions: 'Conditions',
+    experiments: 'Experiments',
     notes: 'Notes',
-    seeds: 'Seeds',
+    seeds: 'Experiments',
     guide: 'Guide',
     languageLabel: 'Interface language',
     tempTitle: 'Basin temperature (geothermal + volcanic + solar)',
@@ -137,15 +152,28 @@ const UI_EN: UiStrings = {
     scaleBarAria: 'Physical scale bar',
     envAria: 'Environmental conditions',
     conditionsTitle: 'Adjust temperature, UV, rain, ash, sea level, O₂ and inspect ponds (C)',
+    experimentsTitle: (seed) => `Choose scenarios, compare outcomes, or set a seed (${seed})`,
     notesTitle: 'Toggle scientific notes and cycle progression recap (A)',
-    seedsTitle: (seed) => `Simulation seed and trajectory settings (${seed})`,
+    seedsTitle: (seed) => `Simulation seed and experiment settings (${seed})`,
     guideTitle: 'Open introduction and exploration guide',
+    musicOn: 'Mute ambient music',
+    musicOff: 'Play ambient music',
+    musicOnTitle: 'Ambient music playing — click to mute (M)',
+    musicOffTitle: 'Play gentle generative ambient music (M)',
+  },
+  counter: {
+    ariaLabel: 'Live protocell and marine cell counter',
+    title: 'Protocell counter',
+    protocells: 'Protocells',
+    marineCells: 'Marine cells',
+    polymers: 'Chains',
+    notesAction: 'Notes',
   },
   dock: {
-    showControls: 'Show controls',
-    hideControls: 'Hide controls',
-    toggleControlsTitle: 'Toggle controls visibility (H)',
-    dockAria: 'Simulation timeline and spatial scale controls',
+    showControls: 'Show time & cycles',
+    hideControls: 'Hide time & cycles',
+    toggleControlsTitle: 'Toggle time and cycles board (H)',
+    dockAria: 'Time, cycles, and spatial scale board',
     progressionAria: 'Cycle progression stages',
     languageDepthAria: 'Explanation depth',
     languageDepthTitle: (label, desc) => `${label} level (L): ${desc}`,
@@ -190,18 +218,18 @@ const UI_EN: UiStrings = {
     closeAria: 'Close environmental conditions panel',
   },
   trajectoryDrawer: {
-    panelAria: 'Simulation trajectories and seed',
-    title: 'Seeded Trajectories',
-    closeAria: 'Close trajectory panel',
+    panelAria: 'Simulation experiments and seed scenarios',
+    title: 'Experiments & Scenarios',
+    closeAria: 'Close experiments panel',
     intro: {
       simple:
-        'Each seed sets the exact pattern of rain, volcano heat, and sunlight. Complex bubbles are never guaranteed to survive.',
+        'Each scenario sets a different pattern of rain, volcano heat, and sunlight. Compare them and count how many new cells survive.',
       process:
-        'Each seed deterministically governs volcanic heat pulses, UV stress, and molecular survival. Emergence is never guaranteed.',
+        'Each experiment deterministically governs volcanic heat pulses, UV stress, and molecular survival. Emergence is never guaranteed.',
       technical:
         'Deterministic PRNG seeds parameterize volcanogenic pulse timing, UV-C flux, and stochastic lysis kinetics; emergence is non-predetermined.',
     },
-    customSeedLabel: 'Custom deterministic seed',
+    customSeedLabel: 'Custom experiment seed',
     customSeedPlaceholder: 'e.g. ZIRCON-4050',
     apply: 'Apply',
     activePrefix: 'Active',
@@ -227,33 +255,33 @@ const UI_EN: UiStrings = {
   splash: {
     kicker: 'Hadean Earth · ~4.0 Billion Years Ago · Damer & Deamer (2020)',
     title: 'Before Life',
-    subtitle: 'An interactive mental model of the Hot Spring Hypothesis',
+    subtitle: 'How does life arise on a world that has never seen it?',
     storyLead:
-      'Imagine you have just stepped out of a conversation with Bruce Damer about how life began on early Earth.',
+      'We have spent centuries trying to answer that question. Here you can explore one of the most detailed hypothetical models proposed by modern science—simulating step by step what its authors, Bruce Damer and David Deamer, envision happening in early Earth’s volcanic hot springs.',
     storyBody:
-      'He sketched out his working mental model: lifeless volcanic islands bathed in rain, ash, heat, and sunlight, where freshwater hot springs cycle between wet, moist, and dry states—assembling oily compartments that gather chemistry across terraced ponds and eventually test themselves against the primordial sea. This simulator lets you step inside that model to see it unfold. Explore. Experiment. Play.',
-    guideHeading: 'How to explore the model',
+      'You can visit this primordial landscape across every scale, change its climate, sea level, or atmosphere, and count how many protocells and new cells appear—or vanish—in each scenario. Take a stroll through this model as a curious vacation into a hypothetical past. Along the way, you might just come up with a new question.',
+    guideHeading: 'What you can do on this visit',
     guides: [
       {
         number: '01',
-        title: 'Zoom across 12 orders of magnitude',
-        body: 'Scroll, pinch, or press keys 1–5 to move seamlessly from the volcanic island (km) into hydrothermal ponds (m), silica sinter pores (mm), lipid vesicles (µm), and individual polymers (nm).',
+        title: 'Visit the landscape at every scale',
+        body: 'Scroll, pinch, or press keys 1–5 to move smoothly from the volcanic island (km) to hydrothermal ponds (m), mineral pores (mm), lipid bubbles (µm), and individual molecules (nm).',
       },
       {
         number: '02',
-        title: 'Navigate cycles forward and backward',
-        body: 'Play, pause, rewind, or scrub the timeline across rain, volcanic ash & CO₂ surges, solar drying, rehydration, and downhill migration—or jump straight to any milestone.',
+        title: 'Change conditions and try experiments',
+        body: 'Adjust temperature, UV light, rain, volcanic ash, sea level, and atmospheric oxygen—or switch experiments to see how each pond responds.',
       },
       {
         number: '03',
-        title: 'Perturb early Earth and test limits',
-        body: 'Open Conditions to vary temperature, UV, rain, ash, sea level, and atmospheric O₂, focus individual ponds to inspect their distinct chemistry, and switch between Simple, Process, and Molecular explanations.',
+        title: 'Move through cycles and count new cells',
+        body: 'Play, rewind, or scrub through wet-dry cycles while the live protocell counter tracks how many bubbles and marine cells emerge in each scenario.',
       },
     ],
     epistemicNote:
-      'Scientific transparency: every note distinguishes experimentally demonstrated physics and chemistry from hypothetical evolutionary transitions. Emergence is never predetermined—harsh heat, UV, salinity, or oxygen can wipe out compartments completely.',
+      'Scientific transparency: every note distinguishes experimentally demonstrated physics and chemistry from hypothetical evolutionary transitions. Life is never guaranteed—too much heat, UV, salinity, or oxygen can quiet every pond again.',
     depthPrompt: 'Explanation depth',
-    enterCta: 'Enter the Model',
+    enterCta: 'Begin the Journey',
     shortcutsHint: 'Drag to orbit · Scroll to zoom · Space to play/pause · Keys 1–5 for scales',
   },
 };
@@ -264,7 +292,7 @@ const UI_ES: UiStrings = {
   cycleWord: 'Ciclo',
   cycleAbbrev: 'cic',
   extinctShort: {
-    simple: 'Extinguido',
+    simple: 'Sin células',
     process: 'Extinto',
     technical: 'Colapsado',
   },
@@ -272,8 +300,9 @@ const UI_ES: UiStrings = {
   seaShort: 'Mar',
   topBar: {
     conditions: 'Condiciones',
+    experiments: 'Experimentos',
     notes: 'Notas',
-    seeds: 'Semillas',
+    seeds: 'Experimentos',
     guide: 'Guía',
     languageLabel: 'Idioma de la interfaz',
     tempTitle: 'Temperatura de la poza (geotérmica + volcánica + solar)',
@@ -285,15 +314,28 @@ const UI_ES: UiStrings = {
     scaleBarAria: 'Barra de escala física',
     envAria: 'Condiciones ambientales',
     conditionsTitle: 'Ajustar temperatura, UV, lluvia, ceniza, nivel del mar, O₂ e inspeccionar pozas (C)',
+    experimentsTitle: (seed) => `Elegir escenario, comparar resultados o fijar una semilla (${seed})`,
     notesTitle: 'Mostrar u ocultar notas científicas y resumen de ciclos (A)',
-    seedsTitle: (seed) => `Semilla de simulación y trayectorias deterministas (${seed})`,
-    guideTitle: 'Abrir presentación y guía de exploración',
+    seedsTitle: (seed) => `Experimentos y semillas deterministas (${seed})`,
+    guideTitle: 'Abrir introducción y guía del recorrido',
+    musicOn: 'Silenciar música ambiente',
+    musicOff: 'Activar música ambiente',
+    musicOnTitle: 'Música ambiente activa — pulsa para silenciar (M)',
+    musicOffTitle: 'Activar música ambiente generativa (M)',
+  },
+  counter: {
+    ariaLabel: 'Contador de protocélulas y células marinas en vivo',
+    title: 'Contador de protocélulas',
+    protocells: 'Protocélulas',
+    marineCells: 'Células marinas',
+    polymers: 'Cadenas',
+    notesAction: 'Notas',
   },
   dock: {
-    showControls: 'Mostrar controles',
-    hideControls: 'Ocultar controles',
-    toggleControlsTitle: 'Mostrar u ocultar controles (H)',
-    dockAria: 'Controles de línea de tiempo y escala espacial',
+    showControls: 'Mostrar tiempo y ciclos',
+    hideControls: 'Ocultar tiempo y ciclos',
+    toggleControlsTitle: 'Mostrar u ocultar el tablero de tiempo y ciclos (H)',
+    dockAria: 'Tablero de tiempo, ciclos y escala espacial',
     progressionAria: 'Etapas de progresión por ciclos',
     languageDepthAria: 'Nivel de explicación',
     languageDepthTitle: (label, desc) => `Nivel ${label} (L): ${desc}`,
@@ -338,18 +380,18 @@ const UI_ES: UiStrings = {
     closeAria: 'Cerrar panel de condiciones ambientales',
   },
   trajectoryDrawer: {
-    panelAria: 'Trayectorias y semilla de simulación',
-    title: 'Trayectorias con semilla',
-    closeAria: 'Cerrar panel de trayectorias',
+    panelAria: 'Experimentos y escenarios de simulación',
+    title: 'Experimentos',
+    closeAria: 'Cerrar panel de experimentos',
     intro: {
       simple:
-        'Cada semilla fija el patrón exacto de lluvia, calor volcánico y sol. Nunca está garantizado que las burbujas complejas sobrevivan.',
+        'Cada escenario cambia el ritmo de lluvia, calor volcánico y sol. Prueba distintos escenarios y cuenta cuántas nuevas células logran aparecer.',
       process:
-        'Cada semilla determina de forma reproducible los pulsos térmicos volcánicos, la radiación UV y la supervivencia molecular. La emergencia nunca está garantizada.',
+        'Cada experimento determina de forma reproducible los pulsos térmicos volcánicos, la radiación UV y la supervivencia molecular. La emergencia nunca está garantizada.',
       technical:
         'Las semillas deterministas parametrizan los pulsos volcanogénicos, el flujo UV-C y la cinética estocástica de lisis; la emergencia no está predeterminada.',
     },
-    customSeedLabel: 'Semilla determinista personalizada',
+    customSeedLabel: 'Semilla de experimento personalizada',
     customSeedPlaceholder: 'ej. CIRCON-4050',
     apply: 'Aplicar',
     activePrefix: 'Activa',
@@ -373,35 +415,35 @@ const UI_ES: UiStrings = {
     molecular: 'Moléculas',
   },
   splash: {
-    kicker: 'Tierra Hádica · hace ~4.000 millones de años · Damer y Deamer (2020)',
+    kicker: 'Tierra Hádica · hace ~4.000 millones de años · Modelo de Damer y Deamer (2020)',
     title: 'Antes de la Vida',
-    subtitle: 'Un modelo mental interactivo de la Hipótesis de las Fuentes Termales',
+    subtitle: '¿Cómo surge la vida en un mundo que nunca la ha visto?',
     storyLead:
-      'Acabas de terminar una conversación con Bruce Damer sobre cómo surgió la vida en la Tierra primitiva y te compartió su modelo mental.',
+      'Llevamos siglos intentando responder esa pregunta. Aquí podemos explorar uno de los modelos hipotéticos más detallados que ofrece la ciencia actual, simulando paso a paso lo que sus autores —Bruce Damer y David Deamer— nos cuentan sobre las fuentes termales de la Tierra primitiva.',
     storyBody:
-      'En él, islas volcánicas sin vida reciben lluvia, ceniza, calor y sol; sus pozas termales de agua dulce alternan entre estados húmedos, semihúmedos y secos, ensamblando compartimentos lipídicos que recogen moléculas en pozas escalonadas hasta enfrentarse al mar primordial. Este simulador convierte ese modelo en un laboratorio vivo para que lo comprendas desde dentro. Explora. Experimenta. Juega.',
-    guideHeading: 'Cómo explorar el modelo',
+      'Además puedes visitar este paisaje desde el cielo hasta sus moléculas, cambiar las condiciones del clima, el mar o el aire, y contar cuántas nuevas células aparecen —o desaparecen— en cada escenario. Te invitamos a pasear por este modelo como si fueran unas curiosas vacaciones a un pasado hipotético. Tal vez, en el camino, se te ocurra una nueva pregunta.',
+    guideHeading: 'Qué puedes hacer en este recorrido',
     guides: [
       {
         number: '01',
-        title: 'Recorre 12 órdenes de magnitud',
-        body: 'Usa la rueda del ratón, pellizca o pulsa las teclas 1–5 para viajar sin cortes desde la isla volcánica (km) hasta las pozas termales (m), poros minerales (mm), vesículas lipídicas (µm) y polímeros individuales (nm).',
+        title: 'Visitar el paisaje en todas sus escalas',
+        body: 'Usa la rueda del ratón, pellizca o pulsa las teclas 1–5 para viajar desde la isla volcánica (km) hasta las pozas termales (m), los poros minerales (mm), las burbujas lipídicas (µm) y las moléculas (nm).',
       },
       {
         number: '02',
-        title: 'Viaja adelante y atrás en los ciclos',
-        body: 'Reproduce, pausa, retrocede o desliza el tiempo por episodios de lluvia, ceniza y CO₂ volcánicos, desecación solar, rehidratación y migración cuesta abajo, o salta directamente a cualquier hito.',
+        title: 'Cambiar condiciones y probar experimentos',
+        body: 'Ajusta temperatura, radiación UV, lluvia, ceniza volcánica, nivel del mar y oxígeno, o cambia de escenario para ver cómo responde cada poza.',
       },
       {
         number: '03',
-        title: 'Modifica la Tierra primitiva y pon a prueba sus límites',
-        body: 'Abre Condiciones para cambiar temperatura, UV, lluvia, ceniza, nivel del mar y O₂ atmosférico, selecciona cada poza para ver su química y alterna entre explicaciones en nivel Simple, Procesos y Molecular.',
+        title: 'Recorrer los ciclos y contar nuevas células',
+        body: 'Avanza, retrocede o pausa los ciclos de lluvia y secado mientras el contador registra cuántas protocélulas y células marinas logran surgir en cada experimento.',
       },
     ],
     epistemicNote:
-      'Rigor científico: cada nota distingue entre procesos físicos y químicos comprobados experimentalmente y transiciones evolutivas hipotéticas. La vida nunca está garantizada: el exceso de calor, UV, salinidad u oxígeno puede extinguir por completo los compartimentos.',
+      'Honestidad científica: cada nota distingue entre procesos físicos y químicos comprobados en laboratorio y transiciones evolutivas aún hipotéticas. La vida nunca está garantizada: demasiado calor, UV, salinidad u oxígeno puede dejar las pozas en silencio otra vez.',
     depthPrompt: 'Nivel de explicación',
-    enterCta: 'Entrar al modelo',
+    enterCta: 'Empezar el recorrido',
     shortcutsHint: 'Arrastra para rotar · Rueda para zoom · Espacio para reproducir/pausar · Teclas 1–5 para escalas',
   },
 };

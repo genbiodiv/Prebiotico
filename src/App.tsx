@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AmbientMusicEngine } from './audio/ambientEngine';
 import { AnnotationPanel } from './components/AnnotationPanel';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ConditionsPanel } from './components/ConditionsPanel';
+import { ProtocellCounter } from './components/ProtocellCounter';
 import { SplashScreen } from './components/SplashScreen';
 import { TopBarOverlay } from './components/TopBarOverlay';
 import { TrajectoryDrawer } from './components/TrajectoryDrawer';
@@ -34,7 +36,19 @@ import {
 const BASE_CYCLES_PER_SECOND = 0.085; // ~11.8 seconds per full 5-phase hydrological cycle at 1x
 const DEPTH_STORAGE_KEY = 'before-life-explanation-depth-v2';
 const LANG_STORAGE_KEY = 'before-life-language-v2';
+const MUSIC_PREF_STORAGE_KEY = 'before-life-ambient-music-v1';
 const DEPTH_ORDER: ExplanationDepth[] = ['simple', 'process', 'technical'];
+
+function loadMusicPrefEnabled(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const saved = window.localStorage.getItem(MUSIC_PREF_STORAGE_KEY);
+    if (saved === 'off') return false;
+  } catch {
+    // Ignore storage restriction errors
+  }
+  return true;
+}
 
 function loadInitialDepth(): ExplanationDepth {
   if (typeof window === 'undefined') return 'simple';
@@ -79,6 +93,7 @@ function shouldAutoStart(): boolean {
 export default function App() {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<BeforeLifeScene | null>(null);
+  const audioRef = useRef<AmbientMusicEngine | null>(null);
 
   const [baseConfig, setBaseConfig] = useState<Omit<EngineConfig, 'controls'>>(() => {
     const preset = TRAJECTORY_PRESETS[0];
@@ -112,6 +127,7 @@ export default function App() {
   const [showConditions, setShowConditions] = useState<boolean>(false);
   const [showTrajectories, setShowTrajectories] = useState<boolean>(false);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
   const [depth, setDepth] = useState<ExplanationDepth>(loadInitialDepth);
   const [lang, setLang] = useState<Language>(loadInitialLanguage);
 
@@ -218,6 +234,32 @@ export default function App() {
     });
   }, [simulationState, focusedPond, isPlaying, playbackSpeed]);
 
+  // Initialize and dispose generative ambient music engine once
+  useEffect(() => {
+    const audio = new AmbientMusicEngine();
+    audioRef.current = audio;
+    return () => {
+      audio.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  // Keep ambient soundtrack subtly attuned to rain, volcanic warmth, spatial scale & playback
+  useEffect(() => {
+    audioRef.current?.updateContext({
+      episode: simulationState.env.episode,
+      scaleRegime,
+      rainIntensity: simulationState.env.rainfall,
+      isPlaying: isPlaying && !showSplash,
+    });
+  }, [
+    simulationState.env.episode,
+    simulationState.env.rainfall,
+    scaleRegime,
+    isPlaying,
+    showSplash,
+  ]);
+
   // Reversible simulation clock (~10Hz HUD tick), paused cleanly while splash screen is open
   useEffect(() => {
     if (!isPlaying || showSplash) return;
@@ -243,9 +285,39 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [isPlaying, showSplash, playbackSpeed, maxTimelineCycles]);
 
+  const handleToggleMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.getEnabled()) {
+      audio.stop();
+      setMusicEnabled(false);
+      try {
+        window.localStorage.setItem(MUSIC_PREF_STORAGE_KEY, 'off');
+      } catch {
+        // Ignore
+      }
+    } else {
+      setMusicEnabled(true);
+      try {
+        window.localStorage.setItem(MUSIC_PREF_STORAGE_KEY, 'on');
+      } catch {
+        // Ignore
+      }
+      audio.start().then((started) => {
+        if (!started) setMusicEnabled(false);
+      });
+    }
+  }, []);
+
   const handleEnterFromSplash = useCallback(() => {
     setShowSplash(false);
     setIsPlaying(true);
+    if (loadMusicPrefEnabled() && audioRef.current && !audioRef.current.getEnabled()) {
+      setMusicEnabled(true);
+      audioRef.current.start().then((started) => {
+        if (!started) setMusicEnabled(false);
+      });
+    }
   }, []);
 
   const handleOpenGuide = useCallback(() => {
@@ -378,6 +450,8 @@ export default function App() {
         });
       } else if (e.key === 'h' || e.key === 'H') {
         setDockCollapsed((v) => !v);
+      } else if (e.key === 'm' || e.key === 'M') {
+        handleToggleMusic();
       } else if (e.key === 'r' || e.key === 'R') {
         setFocusedPond('amphiphile-basin');
         sceneRef.current?.resetCameraOrientation();
@@ -394,7 +468,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showSplash, handleSetLogScale, handleTogglePlay]);
+  }, [showSplash, handleSetLogScale, handleTogglePlay, handleToggleMusic]);
 
   return (
     <main
@@ -408,6 +482,7 @@ export default function App() {
       data-scale-regime={scaleRegime}
       data-trajectory-status={simulationState.metrics.status}
       data-seed={simulationState.seed}
+      data-music={musicEnabled ? 'on' : 'off'}
     >
       {/* Dedicated isolated WebGL canvas container (zero React children inside) */}
       <div
@@ -429,99 +504,124 @@ export default function App() {
         </div>
       )}
 
-      {/* Minimalist Cinematic HUD */}
-      <TopBarOverlay
-        cycleTime={timeCycles}
-        env={simulationState.env}
-        scaleBar={scaleBar}
-        seed={simulationState.seed}
-        status={simulationState.metrics.status}
-        depth={depth}
-        lang={lang}
-        showAnnotations={showAnnotations}
-        showConditions={showConditions}
-        showTrajectories={showTrajectories}
-        onChangeLang={handleChangeLang}
-        onOpenGuide={handleOpenGuide}
-        onToggleAnnotations={() => {
-          setShowAnnotations((v) => !v);
-          setShowConditions(false);
-          setShowTrajectories(false);
-        }}
-        onToggleConditions={() => {
-          setShowConditions((v) => !v);
-          setShowAnnotations(false);
-          setShowTrajectories(false);
-        }}
-        onToggleTrajectories={() => {
-          setShowTrajectories((v) => !v);
-          setShowAnnotations(false);
-          setShowConditions(false);
-        }}
-      />
-
-      {showAnnotations && (
-        <AnnotationPanel
-          state={simulationState}
-          scaleRegime={scaleRegime}
-          depth={depth}
-          lang={lang}
-          dockCollapsed={dockCollapsed}
-          onChangeDepth={handleChangeDepth}
-          onJumpToCycle={handleScrubTime}
-          onClose={() => setShowAnnotations(false)}
-        />
-      )}
-
-      {showConditions && (
-        <ConditionsPanel
-          controls={controls}
+      {/* Unified 3-Band Non-Overlapping Perimeter HUD Shell (100% click-through to 3D canvas in center) */}
+      <div
+        data-testid="hud-shell"
+        className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between gap-2.5 p-3 sm:p-4 overflow-hidden"
+      >
+        {/* BAND 1: Top Row (Identity + Scale Compass + Conditions + Experiments) */}
+        <TopBarOverlay
+          cycleTime={timeCycles}
           env={simulationState.env}
-          ponds={simulationState.ponds}
-          focusedPond={focusedPond}
+          scaleBar={scaleBar}
+          seed={simulationState.seed}
           depth={depth}
           lang={lang}
-          dockCollapsed={dockCollapsed}
-          onChangeControls={setControls}
-          onSelectPond={handleSelectPond}
-          onClose={() => setShowConditions(false)}
+          showConditions={showConditions}
+          showTrajectories={showTrajectories}
+          musicEnabled={musicEnabled}
+          onChangeLang={handleChangeLang}
+          onOpenGuide={handleOpenGuide}
+          onToggleMusic={handleToggleMusic}
+          onToggleConditions={() => {
+            setShowConditions((v) => !v);
+            setShowAnnotations(false);
+            setShowTrajectories(false);
+          }}
+          onToggleTrajectories={() => {
+            setShowTrajectories((v) => !v);
+            setShowAnnotations(false);
+            setShowConditions(false);
+          }}
         />
-      )}
 
-      {showTrajectories && (
-        <TrajectoryDrawer
-          currentSeed={simulationState.seed}
+        {/* BAND 2: Flexible Middle Perimeter (Left: Counter + Notes | Right: Conditions or Experiments) */}
+        <div className="pointer-events-none flex-1 min-h-0 flex items-start justify-between gap-3 overflow-hidden">
+          {/* Middle-Left Column: Protocell Counter + optional Notes Panel */}
+          <div
+            className={`pointer-events-none flex flex-col items-start gap-2.5 h-full min-h-0 max-w-full ${
+              showConditions || showTrajectories ? 'hidden md:flex' : 'flex'
+            }`}
+          >
+            <ProtocellCounter
+              metrics={simulationState.metrics}
+              polymerCount={simulationState.polymers.length}
+              depth={depth}
+              lang={lang}
+              showAnnotations={showAnnotations}
+              onToggleAnnotations={() => {
+                setShowAnnotations((v) => !v);
+                setShowConditions(false);
+                setShowTrajectories(false);
+              }}
+            />
+
+            {showAnnotations && (
+              <AnnotationPanel
+                state={simulationState}
+                scaleRegime={scaleRegime}
+                depth={depth}
+                lang={lang}
+                onChangeDepth={handleChangeDepth}
+                onJumpToCycle={handleScrubTime}
+                onClose={() => setShowAnnotations(false)}
+              />
+            )}
+          </div>
+
+          {/* Middle-Right Column: optional Conditions or Experiments Panel */}
+          <div className="pointer-events-none flex flex-col items-end h-full min-h-0 max-w-full ml-auto">
+            {showConditions && (
+              <ConditionsPanel
+                controls={controls}
+                env={simulationState.env}
+                ponds={simulationState.ponds}
+                focusedPond={focusedPond}
+                depth={depth}
+                lang={lang}
+                onChangeControls={setControls}
+                onSelectPond={handleSelectPond}
+                onClose={() => setShowConditions(false)}
+              />
+            )}
+
+            {showTrajectories && (
+              <TrajectoryDrawer
+                currentSeed={simulationState.seed}
+                depth={depth}
+                lang={lang}
+                onSelectPreset={handleSelectPreset}
+                onApplyCustomSeed={handleApplyCustomSeed}
+                onResetTimeline={handleResetTimeline}
+                onClose={() => setShowTrajectories(false)}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* BAND 3: Bottom Row (Time, Cycles & Spatial Scale Board) */}
+        <BottomControlDock
+          collapsed={dockCollapsed}
+          onToggleCollapsed={() => setDockCollapsed((v) => !v)}
+          timeCycles={timeCycles}
+          maxTimelineCycles={maxTimelineCycles}
+          isPlaying={isPlaying}
+          playbackSpeed={playbackSpeed}
+          episode={simulationState.env.episode}
+          milestones={simulationState.milestones}
           depth={depth}
           lang={lang}
-          dockCollapsed={dockCollapsed}
-          onSelectPreset={handleSelectPreset}
-          onApplyCustomSeed={handleApplyCustomSeed}
-          onResetTimeline={handleResetTimeline}
-          onClose={() => setShowTrajectories(false)}
+          logScale={logScale}
+          onChangeDepth={handleChangeDepth}
+          onTogglePlay={handleTogglePlay}
+          onRewind={handleRewind}
+          onFastForward={handleFastForward}
+          onSetSpeed={setPlaybackSpeed}
+          onScrubTime={handleScrubTime}
+          onSetLogScale={handleSetLogScale}
+          onResetCamera={handleResetCamera}
         />
-      )}
-
-      <BottomControlDock
-        collapsed={dockCollapsed}
-        onToggleCollapsed={() => setDockCollapsed((v) => !v)}
-        timeCycles={timeCycles}
-        maxTimelineCycles={maxTimelineCycles}
-        isPlaying={isPlaying}
-        playbackSpeed={playbackSpeed}
-        episode={simulationState.env.episode}
-        milestones={simulationState.milestones}
-        depth={depth}
-        lang={lang}
-        logScale={logScale}
-        onChangeDepth={handleChangeDepth}
-        onTogglePlay={handleTogglePlay}
-        onRewind={handleRewind}
-        onFastForward={handleFastForward}
-        onSetSpeed={setPlaybackSpeed}
-        onScrubTime={handleScrubTime}
-        onSetLogScale={handleSetLogScale}
-        onResetCamera={handleResetCamera}
-      />
+      </div>
 
       {showSplash && (
         <SplashScreen

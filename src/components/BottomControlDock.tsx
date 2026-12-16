@@ -91,7 +91,12 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
   const zoomProgress = ((MAX_LOG_SCALE - logScale) / (MAX_LOG_SCALE - MIN_LOG_SCALE)) * 100;
 
   return (
-    <div className="pointer-events-none fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[min(940px,calc(100vw-24px))] flex flex-col items-center">
+    <div
+      onWheel={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      className="pointer-events-none shrink-0 w-full flex flex-col items-center"
+    >
       {/* Collapse / Expand Cinema Toggle Tab */}
       <button
         type="button"
@@ -117,7 +122,8 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
       {!collapsed && (
         <section
           aria-label={ui.dock.dockAria}
-          className="pointer-events-auto w-full bg-[#101215]/88 border border-[#ede8df]/15 rounded-md px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-col gap-2.5"
+          data-testid="time-cycles-board"
+          className="pointer-events-auto w-[min(880px,100%)] bg-[#101215]/88 border border-[#ede8df]/15 rounded-md px-3.5 py-2 sm:px-4 sm:py-2.5 flex flex-col gap-2"
         >
           {/* Progression Recap Strip + 3-Tier Explanation Depth Switcher */}
           <div className="flex items-center justify-between gap-2.5">

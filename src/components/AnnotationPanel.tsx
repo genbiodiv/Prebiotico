@@ -17,7 +17,6 @@ interface AnnotationPanelProps {
   scaleRegime: ScaleRegime;
   depth: ExplanationDepth;
   lang: Language;
-  dockCollapsed: boolean;
   onChangeDepth: (next: ExplanationDepth) => void;
   onJumpToCycle: (targetCycle: number) => void;
   onClose: () => void;
@@ -30,7 +29,6 @@ export const AnnotationPanel: React.FC<AnnotationPanelProps> = ({
   scaleRegime,
   depth,
   lang,
-  dockCollapsed,
   onChangeDepth,
   onJumpToCycle,
   onClose,
@@ -84,11 +82,7 @@ export const AnnotationPanel: React.FC<AnnotationPanelProps> = ({
       onWheel={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
-      className={`pointer-events-auto fixed left-4 sm:left-6 z-30 w-[min(372px,calc(100vw-32px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden transition-all duration-150 ${
-        dockCollapsed
-          ? 'bottom-14 max-h-[min(620px,calc(100dvh-150px))]'
-          : 'bottom-[198px] sm:bottom-[180px] max-h-[min(545px,calc(100dvh-276px))]'
-      }`}
+      className="pointer-events-auto flex-1 min-h-0 max-h-full w-[min(352px,calc(100vw-24px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden"
     >
       {/* Fixed Header: View Tabs + Close Button + 3-Tier Explanation Depth Switcher */}
       <div className="px-3.5 pt-2.5 pb-2 border-b border-[#ede8df]/10 shrink-0 flex flex-col gap-2">
