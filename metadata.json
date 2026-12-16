@@ -1,0 +1,6 @@
+{
+  "name": "Before Life",
+  "description": "An interactive 3D scientific simulator of prebiotic chemistry and the Hot Spring Hypothesis on Hadean Earth (~4 billion years ago), spanning volcanic landscapes to individual polymers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
