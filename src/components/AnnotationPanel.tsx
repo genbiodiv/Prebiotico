@@ -86,8 +86,8 @@ export const AnnotationPanel: React.FC<AnnotationPanelProps> = ({
       onTouchStart={(e) => e.stopPropagation()}
       className={`pointer-events-auto fixed left-4 sm:left-6 z-30 w-[min(372px,calc(100vw-32px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden transition-all duration-150 ${
         dockCollapsed
-          ? 'bottom-14 max-h-[min(620px,calc(100vh-160px))]'
-          : 'bottom-[198px] sm:bottom-[180px] max-h-[min(545px,calc(100vh-286px))]'
+          ? 'bottom-14 max-h-[min(620px,calc(100dvh-150px))]'
+          : 'bottom-[198px] sm:bottom-[180px] max-h-[min(545px,calc(100dvh-276px))]'
       }`}
     >
       {/* Fixed Header: View Tabs + Close Button + 3-Tier Explanation Depth Switcher */}
@@ -170,7 +170,10 @@ export const AnnotationPanel: React.FC<AnnotationPanelProps> = ({
       </div>
 
       {/* Scrollable Body (isolated from WebGL wheel zoom) */}
-      <div className="px-4 py-3 overflow-y-auto overscroll-contain">
+      <div
+        data-testid="annotation-scroll-body"
+        className="flex-1 min-h-0 px-4 py-3 overflow-y-auto overscroll-contain touch-pan-y sim-scroll"
+      >
         {activeTab === 'context' ? (
           <>
             <div className="flex items-center gap-2 text-[11px] font-mono-tabular">

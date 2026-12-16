@@ -94,6 +94,7 @@ export class BeforeLifeScene {
 
   private disposed = false;
   private frameId = 0;
+  private zoomEmitRafId = 0;
   private lastTimestamp = 0;
   private elapsed = 0;
 
@@ -295,7 +296,10 @@ export class BeforeLifeScene {
 
   public syncExternalState(next: SceneExternalState): void {
     this.externalState = next;
-    this.targetLogScale = clampLogScale(next.targetLogScale);
+  }
+
+  public setTargetLogScale(nextLogScale: number): void {
+    this.targetLogScale = clampLogScale(nextLogScale);
   }
 
   public adjustOrbit(dAzimuth: number, dPolar: number): void {
@@ -350,13 +354,33 @@ export class BeforeLifeScene {
     this.renderer.setSize(w, h);
   };
 
+  private emitZoomChangeCoalesced(): void {
+    if (this.zoomEmitRafId) return;
+    this.zoomEmitRafId = window.requestAnimationFrame(() => {
+      this.zoomEmitRafId = 0;
+      if (!this.disposed) {
+        this.callbacks.onZoomChange(this.targetLogScale);
+      }
+    });
+  }
+
   private handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
+    // Normalize wheel deltas across pixel (trackpad), line (Firefox/Linux/Windows mice), and page modes
+    let rawDy = e.deltaY;
+    if (Math.abs(rawDy) < 0.001 && Math.abs(e.deltaX) > 0.001) return;
+    if (e.deltaMode === 1) rawDy *= 32; // DOM_DELTA_LINE
+    else if (e.deltaMode === 2) rawDy *= 320; // DOM_DELTA_PAGE
+    if (e.ctrlKey) rawDy *= 2.4; // Trackpad pinch-to-zoom gesture
+
     // Scroll up zooms inward (smaller logScale), scroll down zooms outward (larger logScale)
-    const delta = Math.sign(e.deltaY) * Math.min(0.45, Math.abs(e.deltaY) * 0.0022);
+    const delta = Math.sign(rawDy) * Math.min(0.72, Math.abs(rawDy) * 0.0032);
+    if (delta === 0) return;
+
     const next = clampLogScale(this.targetLogScale + delta);
+    if (Math.abs(next - this.targetLogScale) < 1e-6) return;
     this.targetLogScale = next;
-    this.callbacks.onZoomChange(next);
+    this.emitZoomChangeCoalesced();
   };
 
   private handlePointerDown = (e: PointerEvent): void => {
@@ -382,7 +406,7 @@ export class BeforeLifeScene {
         const deltaLog = -Math.log10(ratio) * 2.4;
         const next = clampLogScale(this.targetLogScale + deltaLog);
         this.targetLogScale = next;
-        this.callbacks.onZoomChange(next);
+        this.emitZoomChangeCoalesced();
       }
       this.lastPinchDist = dist;
       return;
@@ -610,6 +634,7 @@ export class BeforeLifeScene {
   public dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.frameId);
+    cancelAnimationFrame(this.zoomEmitRafId);
     clearTimeout(this.frameId);
     this.unbindEvents();
 

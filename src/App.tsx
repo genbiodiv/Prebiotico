@@ -32,23 +32,28 @@ import {
 } from './simulation/types';
 
 const BASE_CYCLES_PER_SECOND = 0.085; // ~11.8 seconds per full 5-phase hydrological cycle at 1x
-const DEPTH_STORAGE_KEY = 'before-life-explanation-depth';
-const LANG_STORAGE_KEY = 'before-life-language';
+const DEPTH_STORAGE_KEY = 'before-life-explanation-depth-v2';
+const LANG_STORAGE_KEY = 'before-life-language-v2';
 const DEPTH_ORDER: ExplanationDepth[] = ['simple', 'process', 'technical'];
 
 function loadInitialDepth(): ExplanationDepth {
-  if (typeof window === 'undefined') return 'process';
+  if (typeof window === 'undefined') return 'simple';
   try {
+    const params = new URLSearchParams(window.location.search);
+    const paramDepth = params.get('depth');
+    if (paramDepth === 'simple' || paramDepth === 'process' || paramDepth === 'technical') {
+      return paramDepth;
+    }
     const saved = window.localStorage.getItem(DEPTH_STORAGE_KEY);
     if (saved === 'simple' || saved === 'process' || saved === 'technical') return saved;
   } catch {
     // Ignore storage restriction errors in sandboxed iframes
   }
-  return 'process';
+  return 'simple';
 }
 
 function loadInitialLanguage(): Language {
-  if (typeof window === 'undefined') return 'en';
+  if (typeof window === 'undefined') return 'es';
   try {
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get('lang');
@@ -58,7 +63,7 @@ function loadInitialLanguage(): Language {
   } catch {
     // Ignore storage restriction errors in sandboxed iframes
   }
-  return 'en';
+  return 'es';
 }
 
 function shouldAutoStart(): boolean {
@@ -202,16 +207,16 @@ export default function App() {
     };
   }, []);
 
-  // Synchronize React state changes into the running WebGL scene without remounting
+  // Synchronize React state changes into the running WebGL scene without clobbering live wheel/pinch zoom
   useEffect(() => {
     sceneRef.current?.syncExternalState({
       simulation: simulationState,
-      targetLogScale: logScale,
+      targetLogScale: latestLogScaleRef.current,
       focusedPond,
       isPlaying,
       playbackSpeed,
     });
-  }, [simulationState, logScale, focusedPond, isPlaying, playbackSpeed]);
+  }, [simulationState, focusedPond, isPlaying, playbackSpeed]);
 
   // Reversible simulation clock (~10Hz HUD tick), paused cleanly while splash screen is open
   useEffect(() => {
@@ -251,7 +256,9 @@ export default function App() {
   }, []);
 
   const handleSetLogScale = useCallback((next: number) => {
-    setLogScale(clampLogScale(next));
+    const clamped = clampLogScale(next);
+    setLogScale(clamped);
+    sceneRef.current?.setTargetLogScale(clamped);
   }, []);
 
   const handleTogglePlay = useCallback(() => {
@@ -315,10 +322,11 @@ export default function App() {
   const handleSelectPond = useCallback((pondId: PondId) => {
     setFocusedPond(pondId);
     // If the user is zoomed far out at km scale, pull gently to Pond scale (or coastal scale for Sea)
-    setLogScale((prev) => {
-      if (prev > 2.4) return pondId === 'primordial-sea' ? 1.85 : 1.15;
-      return prev;
-    });
+    if (latestLogScaleRef.current > 2.4) {
+      const target = pondId === 'primordial-sea' ? 1.85 : 1.15;
+      setLogScale(target);
+      sceneRef.current?.setTargetLogScale(target);
+    }
   }, []);
 
   const handleResetCamera = useCallback(() => {
@@ -485,6 +493,7 @@ export default function App() {
           currentSeed={simulationState.seed}
           depth={depth}
           lang={lang}
+          dockCollapsed={dockCollapsed}
           onSelectPreset={handleSelectPreset}
           onApplyCustomSeed={handleApplyCustomSeed}
           onResetTimeline={handleResetTimeline}

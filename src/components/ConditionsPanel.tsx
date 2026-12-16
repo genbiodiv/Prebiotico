@@ -63,8 +63,8 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
       onTouchStart={(e) => e.stopPropagation()}
       className={`pointer-events-auto fixed right-4 sm:right-6 top-[78px] sm:top-[82px] z-30 w-[min(368px,calc(100vw-32px))] bg-[#101215]/94 border border-[#ede8df]/16 rounded-md text-[#ede8df] flex flex-col overflow-hidden transition-all duration-150 ${
         dockCollapsed
-          ? 'max-h-[min(600px,calc(100vh-144px))]'
-          : 'max-h-[min(540px,calc(100vh-242px))]'
+          ? 'max-h-[min(620px,calc(100dvh-144px))]'
+          : 'max-h-[min(560px,calc(100dvh-248px))]'
       }`}
     >
       {/* Sticky Header */}
@@ -102,7 +102,10 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
       </div>
 
       {/* Scrollable Body */}
-      <div className="px-4 py-2.5 overflow-y-auto overscroll-contain space-y-3">
+      <div
+        data-testid="conditions-scroll-body"
+        className="flex-1 min-h-0 px-4 py-2.5 overflow-y-auto overscroll-contain touch-pan-y sim-scroll space-y-3"
+      >
         {/* 6 Environmental Condition Sliders */}
         <section aria-label={ui.conditionsPanel.paramsAria} className="space-y-2">
           {/* Temperature */}
