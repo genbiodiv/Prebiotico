@@ -31,13 +31,29 @@ import {
   type PondId,
   type SimulationState,
   type TrajectoryPreset,
+  type VisualAesthetic,
 } from './simulation/types';
 
 const BASE_CYCLES_PER_SECOND = 0.085; // ~11.8 seconds per full 5-phase hydrological cycle at 1x
 const DEPTH_STORAGE_KEY = 'before-life-explanation-depth-v2';
 const LANG_STORAGE_KEY = 'before-life-language-v2';
 const MUSIC_PREF_STORAGE_KEY = 'before-life-ambient-music-v1';
+const AESTHETIC_STORAGE_KEY = 'before-life-aesthetic-v2';
 const DEPTH_ORDER: ExplanationDepth[] = ['simple', 'process', 'technical'];
+
+function loadInitialAesthetic(): VisualAesthetic {
+  if (typeof window === 'undefined') return 'volcanic';
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const paramStyle = params.get('style');
+    if (paramStyle === 'sketch' || paramStyle === 'volcanic') return paramStyle;
+    const saved = window.localStorage.getItem(AESTHETIC_STORAGE_KEY);
+    if (saved === 'sketch' || saved === 'volcanic') return saved;
+  } catch {
+    // Ignore storage restriction errors
+  }
+  return 'volcanic';
+}
 
 function loadMusicPrefEnabled(): boolean {
   if (typeof window === 'undefined') return true;
@@ -128,10 +144,32 @@ export default function App() {
   const [showTrajectories, setShowTrajectories] = useState<boolean>(false);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
+  const [aesthetic, setAesthetic] = useState<VisualAesthetic>(loadInitialAesthetic);
   const [depth, setDepth] = useState<ExplanationDepth>(loadInitialDepth);
   const [lang, setLang] = useState<Language>(loadInitialLanguage);
 
   const ui = useMemo(() => getUiStrings(lang), [lang]);
+
+  const handleChangeAesthetic = useCallback((next: VisualAesthetic) => {
+    setAesthetic(next);
+    try {
+      window.localStorage.setItem(AESTHETIC_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage restriction errors
+    }
+  }, []);
+
+  const handleToggleAesthetic = useCallback(() => {
+    setAesthetic((prev) => {
+      const next: VisualAesthetic = prev === 'sketch' ? 'volcanic' : 'sketch';
+      try {
+        window.localStorage.setItem(AESTHETIC_STORAGE_KEY, next);
+      } catch {
+        // Ignore storage restriction errors
+      }
+      return next;
+    });
+  }, []);
 
   const handleChangeDepth = useCallback((next: ExplanationDepth) => {
     setDepth(next);
@@ -186,6 +224,8 @@ export default function App() {
   latestPlayingRef.current = isPlaying;
   const latestSpeedRef = useRef(playbackSpeed);
   latestSpeedRef.current = playbackSpeed;
+  const latestAestheticRef = useRef(aesthetic);
+  latestAestheticRef.current = aesthetic;
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -206,6 +246,7 @@ export default function App() {
         focusedPond: latestFocusedPondRef.current,
         isPlaying: latestPlayingRef.current,
         playbackSpeed: latestSpeedRef.current,
+        aesthetic: latestAestheticRef.current,
       },
       {
         onZoomChange: (nextLogScale) => {
@@ -231,8 +272,9 @@ export default function App() {
       focusedPond,
       isPlaying,
       playbackSpeed,
+      aesthetic,
     });
-  }, [simulationState, focusedPond, isPlaying, playbackSpeed]);
+  }, [simulationState, focusedPond, isPlaying, playbackSpeed, aesthetic]);
 
   // Initialize and dispose generative ambient music engine once
   useEffect(() => {
@@ -483,6 +525,7 @@ export default function App() {
       data-trajectory-status={simulationState.metrics.status}
       data-seed={simulationState.seed}
       data-music={musicEnabled ? 'on' : 'off'}
+      data-aesthetic={aesthetic}
     >
       {/* Dedicated isolated WebGL canvas container (zero React children inside) */}
       <div
@@ -517,10 +560,12 @@ export default function App() {
           seed={simulationState.seed}
           depth={depth}
           lang={lang}
+          aesthetic={aesthetic}
           showConditions={showConditions}
           showTrajectories={showTrajectories}
           musicEnabled={musicEnabled}
           onChangeLang={handleChangeLang}
+          onToggleAesthetic={handleToggleAesthetic}
           onOpenGuide={handleOpenGuide}
           onToggleMusic={handleToggleMusic}
           onToggleConditions={() => {
@@ -627,8 +672,10 @@ export default function App() {
         <SplashScreen
           lang={lang}
           depth={depth}
+          aesthetic={aesthetic}
           onChangeLang={handleChangeLang}
           onChangeDepth={handleChangeDepth}
+          onChangeAesthetic={handleChangeAesthetic}
           onEnter={handleEnterFromSplash}
         />
       )}

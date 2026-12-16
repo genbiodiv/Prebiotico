@@ -4,11 +4,12 @@ import {
   clampLogScale,
   getScaleLayerWeights,
 } from '../simulation/scales';
-import type { PondId, SimulationState } from '../simulation/types';
+import type { PondId, SimulationState, VisualAesthetic } from '../simulation/types';
 import { createLandscapeLayer, getPondCameraTarget } from './landscapeLayer';
 import { createMineralLayer } from './mineralLayer';
 import { createMolecularLayer } from './molecularLayer';
 import { createProtocellLayer } from './protocellLayer';
+import { createSketchPostProcess, type SketchPostProcessHandle } from './sketchPostProcess';
 import { createProceduralTextures } from './textures';
 
 export interface SceneCallbacks {
@@ -23,6 +24,7 @@ export interface SceneExternalState {
   focusedPond: PondId;
   isPlaying: boolean;
   playbackSpeed: number;
+  aesthetic: VisualAesthetic;
 }
 
 function detectSoftwareGl(): boolean {
@@ -66,6 +68,7 @@ export class BeforeLifeScene {
   private readonly rimLight: THREE.DirectionalLight;
   private readonly fog: THREE.FogExp2;
   private readonly envRT: THREE.WebGLRenderTarget;
+  private readonly sketchPost: SketchPostProcessHandle;
   private readonly skyDome: THREE.Mesh;
   private readonly skyUniforms: {
     uOxygen: { value: number };
@@ -74,6 +77,7 @@ export class BeforeLifeScene {
     uMicroColor: { value: THREE.Color };
     uSunDir: { value: THREE.Vector3 };
   };
+  private lastMicroBlend = 0;
 
   private externalState: SceneExternalState;
   private currentLogScale: number;
@@ -106,6 +110,7 @@ export class BeforeLifeScene {
   private readonly _fogVolcanic = new THREE.Color('#2c211c');
   private readonly _fogOxic = new THREE.Color('#7192ae');
   private readonly _fogMicro = new THREE.Color('#161b1e');
+  private readonly _fogSketchPaper = new THREE.Color('#f5f1e6');
   private readonly _fogCurrent = new THREE.Color('#4a423a');
   private readonly _keyAnoxic = new THREE.Color(0xebb87e);
   private readonly _keyOxic = new THREE.Color(0xfff1dc);
@@ -133,10 +138,14 @@ export class BeforeLifeScene {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    const initW = container.clientWidth || window.innerWidth;
+    const initH = Math.max(1, container.clientHeight || window.innerHeight);
+    const pr = this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2);
+    this.renderer.setPixelRatio(pr);
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.setSize(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+    this.renderer.setSize(initW, initH);
+    this.sketchPost = createSketchPostProcess(initW, initH, pr);
 
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
@@ -352,6 +361,7 @@ export class BeforeLifeScene {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
+    this.sketchPost.resize(w, h, this.renderer.getPixelRatio());
   };
 
   private emitZoomChangeCoalesced(): void {
@@ -506,7 +516,9 @@ export class BeforeLifeScene {
     this.molecularLayer.group.scale.setScalar(molMag);
 
     // 3. Atmosphere, Background, Optical Transition Veil & Lighting
+    const isSketch = this.externalState.aesthetic === 'sketch';
     const microBlend = THREE.MathUtils.smoothstep(-ls, 0.35, 1.25);
+    this.lastMicroBlend = microBlend;
     const dryMix = 1 - env.waterLevel;
     const o2Frac = THREE.MathUtils.clamp(env.oxygenPercent / 20, 0, 1);
 
@@ -515,45 +527,62 @@ export class BeforeLifeScene {
     const seamMinProto = Math.exp(-Math.pow((ls + 3.8) / 0.24, 2));
     const seamProtoMol = Math.exp(-Math.pow((ls + 6.6) / 0.24, 2));
 
-    this._fogCurrent.copy(this._fogWet).lerp(this._fogDry, dryMix);
-    if (o2Frac > 0.005) {
-      this._fogCurrent.lerp(this._fogOxic, o2Frac * 0.72 * (1 - microBlend));
+    if (isSketch) {
+      // Bright paper backdrop & balanced studio-drafting lighting so cross-hatching grades cleanly
+      this._fogCurrent.copy(this._fogSketchPaper);
+      this.fog.color.copy(this._fogSketchPaper);
+      const sketchMacroDensity = 0.00075 + env.rainfall * 0.00055 + env.ashFallout * 0.00045;
+      this.fog.density =
+        THREE.MathUtils.lerp(sketchMacroDensity, 0.022, microBlend) +
+        seamPondMin * 0.14 +
+        Math.max(seamMinProto, seamProtoMol) * 0.12;
+      this.skyDome.visible = false;
+      this.keyLight.color.set('#fffaf0');
+      this.hemiLight.color.set('#dfe9f5');
+      this.keyLight.intensity = 2.65 + env.solarHeat * 0.45;
+      this.hemiLight.intensity = 1.45 + microBlend * 0.25;
+      this.rimLight.intensity = 0.85 + microBlend * 0.55;
+    } else {
+      this._fogCurrent.copy(this._fogWet).lerp(this._fogDry, dryMix);
+      if (o2Frac > 0.005) {
+        this._fogCurrent.lerp(this._fogOxic, o2Frac * 0.72 * (1 - microBlend));
+      }
+      if (env.ashFallout > 0.02) {
+        this._fogCurrent.lerp(
+          this._fogVolcanic,
+          Math.min(0.75, env.ashFallout * 0.85) * (1 - microBlend),
+        );
+      }
+      this._fogCurrent.lerp(this._fogMicro, microBlend);
+      this.fog.color.copy(this._fogCurrent);
+
+      const macroDensity =
+        (0.0014 - o2Frac * 0.00032) +
+        env.rainfall * 0.0015 +
+        env.evaporation * 0.0005 +
+        env.ashFallout * 0.0014;
+      const microDensity = 0.038;
+      this.fog.density =
+        THREE.MathUtils.lerp(macroDensity, microDensity, microBlend) +
+        seamPondMin * 0.16 +
+        Math.max(seamMinProto, seamProtoMol) * 0.14;
+
+      // Keep procedural sky dome centered on camera and smoothly synced with atmospheric O2 & ash
+      this.skyDome.position.copy(this.camera.position);
+      this.skyDome.visible = microBlend < 0.82;
+      this.skyUniforms.uOxygen.value = o2Frac;
+      this.skyUniforms.uAsh.value = env.ashFallout;
+      this.skyUniforms.uMicroBlend.value = Math.max(microBlend, seamPondMin * 0.88);
+      this.skyUniforms.uMicroColor.value.copy(this._fogCurrent);
+
+      // Brighter warm sun during solar drying; cooler, clearer sunlight as atmospheric O2 rises
+      this.keyLight.color.copy(this._keyAnoxic).lerp(this._keyOxic, o2Frac * (1 - microBlend));
+      this.hemiLight.color.copy(this._hemiSkyAnoxic).lerp(this._hemiSkyOxic, o2Frac * (1 - microBlend));
+      this.keyLight.intensity =
+        1.75 + env.solarHeat * 1.05 + env.uvFlux * 0.45 - env.rainfall * 0.5 - env.ashFallout * 0.35;
+      this.hemiLight.intensity = 0.82 + microBlend * 0.35 + env.volcanicActivity * 0.14 + o2Frac * 0.14;
+      this.rimLight.intensity = 0.48 + microBlend * 0.88 + env.volcanicActivity * 0.28;
     }
-    if (env.ashFallout > 0.02) {
-      this._fogCurrent.lerp(
-        this._fogVolcanic,
-        Math.min(0.75, env.ashFallout * 0.85) * (1 - microBlend),
-      );
-    }
-    this._fogCurrent.lerp(this._fogMicro, microBlend);
-    this.fog.color.copy(this._fogCurrent);
-
-    const macroDensity =
-      (0.0014 - o2Frac * 0.00032) +
-      env.rainfall * 0.0015 +
-      env.evaporation * 0.0005 +
-      env.ashFallout * 0.0014;
-    const microDensity = 0.038;
-    this.fog.density =
-      THREE.MathUtils.lerp(macroDensity, microDensity, microBlend) +
-      seamPondMin * 0.16 +
-      Math.max(seamMinProto, seamProtoMol) * 0.14;
-
-    // Keep procedural sky dome centered on camera and smoothly synced with atmospheric O2 & ash
-    this.skyDome.position.copy(this.camera.position);
-    this.skyDome.visible = microBlend < 0.82;
-    this.skyUniforms.uOxygen.value = o2Frac;
-    this.skyUniforms.uAsh.value = env.ashFallout;
-    this.skyUniforms.uMicroBlend.value = Math.max(microBlend, seamPondMin * 0.88);
-    this.skyUniforms.uMicroColor.value.copy(this._fogCurrent);
-
-    // Brighter warm sun during solar drying; cooler, clearer sunlight as atmospheric O2 rises
-    this.keyLight.color.copy(this._keyAnoxic).lerp(this._keyOxic, o2Frac * (1 - microBlend));
-    this.hemiLight.color.copy(this._hemiSkyAnoxic).lerp(this._hemiSkyOxic, o2Frac * (1 - microBlend));
-    this.keyLight.intensity =
-      1.75 + env.solarHeat * 1.05 + env.uvFlux * 0.45 - env.rainfall * 0.5 - env.ashFallout * 0.35;
-    this.hemiLight.intensity = 0.82 + microBlend * 0.35 + env.volcanicActivity * 0.14 + o2Frac * 0.14;
-    this.rimLight.intensity = 0.48 + microBlend * 0.88 + env.volcanicActivity * 0.28;
 
     // 4. Update all spatial layers with clean disjoint focus-rack handoffs at each seam (-0.75, -3.8, -6.6)
     //    so two 3D scales never intersect or cast translucent wireframe/structure outlines over each other.
@@ -579,8 +608,8 @@ export class BeforeLifeScene {
       this._lookAt,
       dt,
     );
-    this.mineralLayer.update(sim, this.elapsed, mineralCleanVis);
-    this.protocellLayer.update(sim, this.elapsed, protoCleanVis, this.externalState.focusedPond);
+    this.mineralLayer.update(sim, this.elapsed, mineralCleanVis, isSketch);
+    this.protocellLayer.update(sim, this.elapsed, protoCleanVis, this.externalState.focusedPond, isSketch);
     this.molecularLayer.update(sim, this.elapsed, molCleanVis);
   }
 
@@ -622,7 +651,14 @@ export class BeforeLifeScene {
     this.elapsed += dt * motionFactor;
 
     this.updateSceneTransformAndCamera(dt);
-    this.renderer.render(this.scene, this.camera);
+    if (this.externalState.aesthetic === 'sketch') {
+      this.renderer.setRenderTarget(this.sketchPost.renderTarget);
+      this.renderer.render(this.scene, this.camera);
+      this.sketchPost.render(this.renderer, this.camera, this.lastMicroBlend, this.elapsed);
+    } else {
+      this.renderer.setRenderTarget(null);
+      this.renderer.render(this.scene, this.camera);
+    }
 
     if (this.isSoftwareGl) {
       this.afterDraw(this.tick);
@@ -644,6 +680,7 @@ export class BeforeLifeScene {
     this.molecularLayer.dispose();
     this.skyDome.geometry.dispose();
     (this.skyDome.material as THREE.Material).dispose();
+    this.sketchPost.dispose();
     this.textures.dispose();
     this.envRT.dispose();
     this.renderer.dispose();

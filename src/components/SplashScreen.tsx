@@ -2,21 +2,25 @@ import React, { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { getDepthOptions } from '../simulation/annotations';
 import { getUiStrings } from '../simulation/i18n';
-import type { ExplanationDepth, Language } from '../simulation/types';
+import type { ExplanationDepth, Language, VisualAesthetic } from '../simulation/types';
 
 interface SplashScreenProps {
   lang: Language;
   depth: ExplanationDepth;
+  aesthetic: VisualAesthetic;
   onChangeLang: (next: Language) => void;
   onChangeDepth: (next: ExplanationDepth) => void;
+  onChangeAesthetic: (next: VisualAesthetic) => void;
   onEnter: () => void;
 }
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({
   lang,
   depth,
+  aesthetic,
   onChangeLang,
   onChangeDepth,
+  onChangeAesthetic,
   onEnter,
 }) => {
   const ui = getUiStrings(lang);
@@ -52,36 +56,70 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             {s.kicker}
           </p>
 
-          <div
-            role="group"
-            aria-label={ui.topBar.languageLabel}
-            data-testid="splash-language-switcher"
-            className="inline-flex items-center border border-[#ede8df]/14 rounded p-0.5 bg-[#0c0e11]/80 shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => onChangeLang('en')}
-              aria-pressed={lang === 'en'}
-              className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
-                lang === 'en'
-                  ? 'bg-[#c8924a]/26 text-[#f5dab0]'
-                  : 'text-[#a39d92] hover:text-[#f2ece1]'
-              }`}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label={ui.topBar.aestheticSketch}
+              data-testid="splash-aesthetic-switcher"
+              className="inline-flex items-center border border-[#ede8df]/14 rounded p-0.5 bg-[#0c0e11]/80 shrink-0"
             >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeLang('es')}
-              aria-pressed={lang === 'es'}
-              className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
-                lang === 'es'
-                  ? 'bg-[#c8924a]/26 text-[#f5dab0]'
-                  : 'text-[#a39d92] hover:text-[#f2ece1]'
-              }`}
+              <button
+                type="button"
+                onClick={() => onChangeAesthetic('sketch')}
+                aria-pressed={aesthetic === 'sketch'}
+                className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  aesthetic === 'sketch'
+                    ? 'bg-[#c8924a]/26 text-[#f5dab0]'
+                    : 'text-[#a39d92] hover:text-[#f2ece1]'
+                }`}
+              >
+                {ui.topBar.aestheticSketch}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeAesthetic('volcanic')}
+                aria-pressed={aesthetic === 'volcanic'}
+                className={`px-2 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  aesthetic === 'volcanic'
+                    ? 'bg-[#c8924a]/26 text-[#f5dab0]'
+                    : 'text-[#a39d92] hover:text-[#f2ece1]'
+                }`}
+              >
+                {ui.topBar.aestheticVolcanic}
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label={ui.topBar.languageLabel}
+              data-testid="splash-language-switcher"
+              className="inline-flex items-center border border-[#ede8df]/14 rounded p-0.5 bg-[#0c0e11]/80 shrink-0"
             >
-              Español
-            </button>
+              <button
+                type="button"
+                onClick={() => onChangeLang('en')}
+                aria-pressed={lang === 'en'}
+                className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  lang === 'en'
+                    ? 'bg-[#c8924a]/26 text-[#f5dab0]'
+                    : 'text-[#a39d92] hover:text-[#f2ece1]'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLang('es')}
+                aria-pressed={lang === 'es'}
+                className={`px-2.5 py-1 text-[11px] font-mono-tabular font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                  lang === 'es'
+                    ? 'bg-[#c8924a]/26 text-[#f5dab0]'
+                    : 'text-[#a39d92] hover:text-[#f2ece1]'
+                }`}
+              >
+                Español
+              </button>
+            </div>
           </div>
         </div>
 

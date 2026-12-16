@@ -16,7 +16,7 @@
     padding: 0;
     overflow: hidden;
     font-family: var(--font-sans);
-    background-color: #0e1013;
+    background-color: #f6f1e6;
     color: #ede8df;
   }
 }
@@ -101,27 +101,277 @@ input[type='range'].sim-slider::-moz-range-thumb {
   background-color: rgba(212, 157, 86, 0.55);
 }
 
-/* Smooth, visible subtle scrollbar for Notes, Conditions, Seeds, and Splash modal */
-.sim-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(237, 232, 223, 0.3) transparent;
-  -webkit-overflow-scrolling: touch;
+/* ============================================================================
+ * ALTERNATIVE AESTHETIC: DARK BLUE INK ON SQUARED GRAPH PAPER ("sketch")
+ * Preserves 100% of layout, spacing, accessibility, and simulation logic while
+ * rendering the entire interface as a hand-drawn field notebook in Prussian ink.
+ * ============================================================================ */
+
+[data-aesthetic='sketch'] {
+  background-color: #f6f1e6 !important;
+  color: #102854 !important;
 }
 
-.sim-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+/* Squared paper notebook sheet pattern helper */
+[data-aesthetic='sketch'] [data-testid='splash-screen'] {
+  background-color: rgba(246, 241, 230, 0.78) !important;
+  background-image:
+    linear-gradient(to right, rgba(64, 114, 182, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(64, 114, 182, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(44, 92, 160, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(44, 92, 160, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
 }
 
-.sim-scroll::-webkit-scrollbar-track {
-  background: transparent;
+/* Paper Note Cards: HUD boxes, Drawers, Dock, Splash Dialog */
+[data-aesthetic='sketch'] [data-testid='hud-shell'] header > div:first-child,
+[data-aesthetic='sketch'] [data-testid='hud-shell'] header > div[aria-label],
+[data-aesthetic='sketch'] [data-testid='protocell-counter'],
+[data-aesthetic='sketch'] [data-testid='btn-conditions'],
+[data-aesthetic='sketch'] [data-testid='btn-seeds'],
+[data-aesthetic='sketch'] [data-testid='time-cycles-board'],
+[data-aesthetic='sketch'] [data-testid='annotation-panel'],
+[data-aesthetic='sketch'] [data-testid='conditions-panel'],
+[data-aesthetic='sketch'] [data-testid='trajectory-drawer'],
+[data-aesthetic='sketch'] [data-testid='splash-screen'] > div {
+  background-color: rgba(251, 248, 240, 0.94) !important;
+  background-image:
+    linear-gradient(to right, rgba(72, 122, 190, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(72, 122, 190, 0.085) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+  border-color: rgba(18, 46, 94, 0.72) !important;
+  border-width: 1.5px !important;
+  box-shadow: 2px 2px 0 rgba(16, 42, 88, 0.18) !important;
+  color: #102854 !important;
 }
 
-.sim-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(237, 232, 223, 0.26);
-  border-radius: 9999px;
+/* Collapse tab attached to bottom dock */
+[data-aesthetic='sketch'] button[aria-expanded] {
+  background-color: rgba(251, 248, 240, 0.94) !important;
+  border-color: rgba(18, 46, 94, 0.72) !important;
+  border-width: 1.5px !important;
+  border-bottom-width: 0 !important;
+  color: #183a70 !important;
 }
 
-.sim-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(212, 157, 86, 0.55);
+/* Splash sticky footer strip */
+[data-aesthetic='sketch'] [data-testid='splash-screen'] > div > div:last-child {
+  background-color: rgba(244, 239, 226, 0.95) !important;
+}
+
+/* Internal ink hairline borders & dividers */
+[data-aesthetic='sketch'] [class*='border-[#ede8df]'] {
+  border-color: rgba(20, 52, 106, 0.22) !important;
+}
+
+[data-aesthetic='sketch'] .bg-\[\#ede8df\]\/10,
+[data-aesthetic='sketch'] .bg-\[\#ede8df\]\/14 {
+  background-color: rgba(20, 52, 106, 0.16) !important;
+}
+
+/* Segmented control wells & secondary card surfaces */
+[data-aesthetic='sketch'] [role='group'],
+[data-aesthetic='sketch'] [class*='bg-[#0c0e11]'],
+[data-aesthetic='sketch'] [class*='bg-[#181b20]'],
+[data-aesthetic='sketch'] [data-testid='trajectory-drawer'] button:not([type='submit']),
+[data-aesthetic='sketch'] [data-testid='ponds-overview'] button,
+[data-aesthetic='sketch'] [data-testid='cycle-recap-view'] button {
+  background-color: rgba(242, 237, 224, 0.85) !important;
+  border-color: rgba(20, 52, 106, 0.30) !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='trajectory-drawer'] button:not([type='submit']):hover,
+[data-aesthetic='sketch'] [data-testid='ponds-overview'] button:hover,
+[data-aesthetic='sketch'] [data-testid='cycle-recap-view'] button:hover,
+[data-aesthetic='sketch'] [data-testid='hud-shell'] button:hover {
+  background-color: rgba(28, 78, 154, 0.11) !important;
+}
+
+/* Dark-blue fountain-pen ink text hierarchy */
+[data-aesthetic='sketch'] h1,
+[data-aesthetic='sketch'] h2,
+[data-aesthetic='sketch'] h3,
+[data-aesthetic='sketch'] [data-testid='counter-protocells'],
+[data-aesthetic='sketch'] [data-testid='scale-regime'],
+[data-aesthetic='sketch'] [data-testid='cycle-counter'],
+[data-aesthetic='sketch'] [data-testid='annotation-title'],
+[data-aesthetic='sketch'] [data-testid='metric-amphiphiles'],
+[data-aesthetic='sketch'] [data-testid='metric-protocells'],
+[data-aesthetic='sketch'] [data-testid='metric-polymers'],
+[data-aesthetic='sketch'] [data-testid='metric-max-length'] {
+  color: #0d234d !important;
+}
+
+[data-aesthetic='sketch'] p,
+[data-aesthetic='sketch'] label,
+[data-aesthetic='sketch'] button,
+[data-aesthetic='sketch'] span {
+  color: #1c3a6e;
+}
+
+/* Subtle ink hierarchy for secondary & muted captions */
+[data-aesthetic='sketch'] [class*='text-[#9'],
+[data-aesthetic='sketch'] [class*='text-[#8'],
+[data-aesthetic='sketch'] [class*='text-[#a'] {
+  color: #42608f !important;
+}
+
+[data-aesthetic='sketch'] [class*='text-[#b'],
+[data-aesthetic='sketch'] [class*='text-[#c'],
+[data-aesthetic='sketch'] [class*='text-[#d'] {
+  color: #25457a !important;
+}
+
+[data-aesthetic='sketch'] [class*='text-[#e'],
+[data-aesthetic='sketch'] [class*='text-[#f'] {
+  color: #0f2752 !important;
+}
+
+/* Harmonious blue-ink semantic accents on paper (high contrast >= 6:1) */
+[data-aesthetic='sketch'] [data-testid='splash-screen'] p.font-display {
+  color: #18438a !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='counter-marine-cells'],
+[data-aesthetic='sketch'] [data-testid='recap-marine-cells'] {
+  color: #115e6b !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='counter-polymers'] {
+  color: #1c4488 !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='epistemic-classification'] {
+  color: #154d7a !important;
+}
+
+/* Phase / episode ink tints — pure cohesive blue-ink fountain-pen shades */
+[data-aesthetic='sketch'] [data-testid='phase-label'].text-\[\#de8a54\] {
+  color: #16326b !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='phase-label'].text-\[\#84b7c2\] {
+  color: #14548a !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='phase-label'].text-\[\#d9a85b\] {
+  color: #1a4487 !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='phase-label'].text-\[\#6ec4a6\] {
+  color: #115e6b !important;
+}
+
+/* Active / pressed / selected controls: cerulean ink highlight wash + dark-blue border */
+[data-aesthetic='sketch'] button[aria-pressed='true'],
+[data-aesthetic='sketch'] button[aria-selected='true'],
+[data-aesthetic='sketch'] button[aria-current='step'],
+[data-aesthetic='sketch'] button[class*='bg-[#c8924a]'],
+[data-aesthetic='sketch'] [data-testid='btn-play-pause'] {
+  background-color: rgba(22, 68, 145, 0.16) !important;
+  border-color: #14366e !important;
+  color: #0a1f45 !important;
+}
+
+[data-aesthetic='sketch'] button[aria-pressed='true'] *,
+[data-aesthetic='sketch'] button[aria-selected='true'] *,
+[data-aesthetic='sketch'] button[aria-current='step'] *,
+[data-aesthetic='sketch'] button[class*='bg-[#c8924a]'] *,
+[data-aesthetic='sketch'] [data-testid='btn-play-pause'] * {
+  color: #0a1f45 !important;
+}
+
+/* Primary CTA button on Splash Screen: solid deep Prussian blue ink stamp */
+[data-aesthetic='sketch'] [data-testid='splash-enter-btn'] {
+  background-color: #13346b !important;
+  border: 1.5px solid #0b224a !important;
+  color: #faf7ef !important;
+  box-shadow: 2px 2px 0 rgba(12, 34, 74, 0.28) !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='splash-enter-btn']:hover {
+  background-color: #1c478e !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='splash-enter-btn'] * {
+  color: #faf7ef !important;
+}
+
+/* Scale bar physical drafted ruler ticks in dark blue ink */
+[data-aesthetic='sketch'] [aria-label*='escala'] .bg-\[\#e5dccb\],
+[data-aesthetic='sketch'] [aria-label*='scale'] .bg-\[\#e5dccb\] {
+  background-color: #122d5c !important;
+}
+
+/* Custom seed input & submit button on squared paper */
+[data-aesthetic='sketch'] input[type='text'] {
+  background-color: #fffdf8 !important;
+  border-color: rgba(18, 46, 94, 0.55) !important;
+  color: #0e254f !important;
+}
+
+[data-aesthetic='sketch'] button[type='submit'] {
+  background-color: #14366e !important;
+  color: #faf7ef !important;
+}
+
+[data-aesthetic='sketch'] button[type='submit']:hover {
+  background-color: #1d4a94 !important;
+}
+
+/* Sliders in Sketch mode: fountain-pen blue line & hollow ink-ring thumb */
+[data-aesthetic='sketch'] input[type='range'].sim-slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(18, 48, 98, 0.34);
+}
+
+[data-aesthetic='sketch'] input[type='range'].sim-slider::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  background: #faf7ef;
+  border: 2px solid #13346b;
+  margin-top: -5.5px;
+}
+
+[data-aesthetic='sketch'] input[type='range'].sim-slider:hover::-webkit-slider-thumb,
+[data-aesthetic='sketch'] input[type='range'].sim-slider:focus-visible::-webkit-slider-thumb {
+  background: #1a478f;
+}
+
+[data-aesthetic='sketch'] input[type='range'].sim-slider::-moz-range-track {
+  height: 2px;
+  background: rgba(18, 48, 98, 0.34);
+}
+
+[data-aesthetic='sketch'] input[type='range'].sim-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: #faf7ef;
+  border: 2px solid #13346b;
+}
+
+/* Sparkline SVG strokes in dark-blue ink */
+[data-aesthetic='sketch'] [data-testid='annotation-panel'] svg line {
+  stroke: rgba(18, 48, 98, 0.28);
+}
+
+[data-aesthetic='sketch'] [data-testid='annotation-panel'] svg polyline:first-of-type {
+  stroke: #125673;
+}
+
+[data-aesthetic='sketch'] [data-testid='annotation-panel'] svg polyline:last-of-type {
+  stroke: #163775;
+}
+
+/* Scrollbar in Sketch mode */
+[data-aesthetic='sketch'] .sim-scroll {
+  scrollbar-color: rgba(18, 48, 98, 0.35) transparent;
+}
+
+[data-aesthetic='sketch'] .sim-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(18, 48, 98, 0.32);
+}
+
+[data-aesthetic='sketch'] .sim-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(18, 48, 98, 0.58);
 }

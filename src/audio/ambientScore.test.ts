@@ -6,6 +6,7 @@ import {
   midiToHz,
   pickChimeFrequency,
   selectAmbientChord,
+  selectSimplePadTones,
 } from './ambientScore';
 
 test('midiToHz converts A4 and D2 accurately', () => {
@@ -21,6 +22,10 @@ test('ambient chord progression stays in warm harmonic bounds across episodes', 
     assert.ok(rainChord.bassHz >= 55 && rainChord.bassHz <= 130);
     assert.ok(migChord.padHz.length >= 3);
     assert.ok(rainChord.chimeHz.every((hz) => hz >= 240 && hz <= 900));
+
+    const simpleTones = selectSimplePadTones(rainChord);
+    assert.equal(simpleTones.length, 3);
+    assert.ok(simpleTones[0] < simpleTones[1] && simpleTones[1] < simpleTones[2]);
   }
 });
 

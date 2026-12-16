@@ -12,7 +12,7 @@ import type { ProceduralTextureSet } from './textures';
 
 export interface MineralLayerHandle {
   group: THREE.Group;
-  update: (state: SimulationState, elapsed: number, weight: number) => void;
+  update: (state: SimulationState, elapsed: number, weight: number, isSketch?: boolean) => void;
   dispose: () => void;
 }
 
@@ -76,6 +76,7 @@ export function createMineralLayer(
   const mineralContactUniforms = {
     uMeniscusY: { value: 0.0 },
     uWaterLevel: { value: 0.8 },
+    uRimBgColor: { value: new THREE.Color('#161b1e') },
   };
 
   const substrateMat = new THREE.MeshStandardMaterial({
@@ -93,6 +94,7 @@ export function createMineralLayer(
   substrateMat.onBeforeCompile = (shader) => {
     shader.uniforms.uMeniscusY = mineralContactUniforms.uMeniscusY;
     shader.uniforms.uWaterLevel = mineralContactUniforms.uWaterLevel;
+    shader.uniforms.uRimBgColor = mineralContactUniforms.uRimBgColor;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vLocalY;\nvarying float vRadialDist;')
       .replace(
@@ -102,7 +104,7 @@ export function createMineralLayer(
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying float vLocalY;\nvarying float vRadialDist;\nuniform float uMeniscusY;\nuniform float uWaterLevel;',
+        '#include <common>\nvarying float vLocalY;\nvarying float vRadialDist;\nuniform float uMeniscusY;\nuniform float uWaterLevel;\nuniform vec3 uRimBgColor;',
       )
       .replace(
         '#include <color_fragment>',
@@ -112,9 +114,9 @@ export function createMineralLayer(
          diffuseColor.rgb *= mix(1.0, 0.56, wetMineral);
          float meniscusRim = (1.0 - smoothstep(0.0, 0.06, abs(aboveM))) * smoothstep(0.05, 0.18, uWaterLevel);
          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.85, 0.83), meniscusRim * 0.55);
-         // Softly blend perimeter into dark micro-backdrop so no plane outline or sharp horizon ever appears while zooming
+         // Softly blend perimeter into active backdrop so no plane outline or sharp horizon ever appears while zooming
          float rimFade = smoothstep(7.0, 12.2, vRadialDist);
-         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.086, 0.106, 0.118), rimFade);`,
+         diffuseColor.rgb = mix(diffuseColor.rgb, uRimBgColor, rimFade);`,
       );
   };
   disposables.push(substrateMat);
@@ -335,13 +337,14 @@ export function createMineralLayer(
     mat.opacity = isFading ? w * w * (3 - 2 * w) : 1;
   };
 
-  const update = (state: SimulationState, elapsed: number, weight: number) => {
+  const update = (state: SimulationState, elapsed: number, weight: number, isSketch = false) => {
     group.visible = weight > 0.02;
     if (!group.visible) return;
 
     const env: EnvironmentalConditions = state.env;
     const smoothW = weight * weight * (3 - 2 * weight);
     filmUniforms.uTime.value = elapsed;
+    mineralContactUniforms.uRimBgColor.value.set(isSketch ? '#f5f1e6' : '#161b1e');
 
     // Solid opaque rendering when in focus (zero triangle-seam or silhouette outlines); depthWrite=false only while fading
     applySolidFade(substrateMat, weight);

@@ -87,6 +87,17 @@ export function selectAmbientChord(stepIndex: number, episode: EnvironmentalEpis
 }
 
 /**
+ * Picks a minimal, open 3-tone voicing (1 warm bass + 2 mid chord tones)
+ * so mobile devices play a clean, uncluttered ambient bed without voice pile-up.
+ */
+export function selectSimplePadTones(chord: AmbientChord): readonly [number, number, number] {
+  const bass = chord.bassHz;
+  const lowMid = chord.padHz[0] ?? bass * 2;
+  const highMid = chord.padHz[2] ?? chord.padHz[1] ?? lowMid * 1.5;
+  return [bass, lowMid, highMid];
+}
+
+/**
  * Deterministic chime pitch picker from the current chord's upper register.
  */
 export function pickChimeFrequency(chord: AmbientChord, noteIndex: number, scaleRegime: ScaleRegime): number {

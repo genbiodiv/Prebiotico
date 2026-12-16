@@ -50,6 +50,10 @@ export interface UiStrings {
     musicOff: string;
     musicOnTitle: string;
     musicOffTitle: string;
+    aestheticSketch: string;
+    aestheticVolcanic: string;
+    aestheticToVolcanicTitle: string;
+    aestheticToSketchTitle: string;
   };
   counter: {
     ariaLabel: string;
@@ -160,6 +164,10 @@ const UI_EN: UiStrings = {
     musicOff: 'Play ambient music',
     musicOnTitle: 'Ambient music playing — click to mute (M)',
     musicOffTitle: 'Play gentle generative ambient music (M)',
+    aestheticSketch: 'Ink sketch',
+    aestheticVolcanic: 'Volcanic 3D',
+    aestheticToVolcanicTitle: 'Switch to volcanic 3D aesthetic',
+    aestheticToSketchTitle: 'Switch to blue ink on squared paper aesthetic',
   },
   counter: {
     ariaLabel: 'Live protocell and marine cell counter',
@@ -322,6 +330,10 @@ const UI_ES: UiStrings = {
     musicOff: 'Activar música ambiente',
     musicOnTitle: 'Música ambiente activa — pulsa para silenciar (M)',
     musicOffTitle: 'Activar música ambiente generativa (M)',
+    aestheticSketch: 'Tinta y papel',
+    aestheticVolcanic: 'Volcánico 3D',
+    aestheticToVolcanicTitle: 'Cambiar a estética volcánica 3D',
+    aestheticToSketchTitle: 'Cambiar a boceto en tinta azul sobre papel cuadriculado',
   },
   counter: {
     ariaLabel: 'Contador de protocélulas y células marinas en vivo',

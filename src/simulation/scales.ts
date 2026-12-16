@@ -6,7 +6,7 @@ import type { ScaleRegime } from './types';
  */
 export const MIN_LOG_SCALE = -8.6; // ~0.5 nm scale bar
 export const MAX_LOG_SCALE = 3.9; // ~1 km scale bar
-export const DEFAULT_LOG_SCALE = 1.25; // ~2 m hydrothermal pond shore view
+export const DEFAULT_LOG_SCALE = MAX_LOG_SCALE; // Widest volcanic island overview by default
 
 export interface ScalePreset {
   id: ScaleRegime;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlaskConical, HelpCircle, Thermometer, Volume2, VolumeX } from 'lucide-react';
+import { Flame, FlaskConical, HelpCircle, PenTool, Thermometer, Volume2, VolumeX } from 'lucide-react';
 import { formatEpisodeLabel } from '../simulation/annotations';
 import { getScalePresetLabel, getUiStrings } from '../simulation/i18n';
 import type { ScaleBarReadout } from '../simulation/scales';
@@ -9,6 +9,7 @@ import {
   type EnvironmentalEpisode,
   type ExplanationDepth,
   type Language,
+  type VisualAesthetic,
 } from '../simulation/types';
 
 interface TopBarOverlayProps {
@@ -18,10 +19,12 @@ interface TopBarOverlayProps {
   seed: string;
   depth: ExplanationDepth;
   lang: Language;
+  aesthetic: VisualAesthetic;
   showConditions: boolean;
   showTrajectories: boolean;
   musicEnabled: boolean;
   onChangeLang: (next: Language) => void;
+  onToggleAesthetic: () => void;
   onOpenGuide: () => void;
   onToggleMusic: () => void;
   onToggleConditions: () => void;
@@ -42,10 +45,12 @@ export const TopBarOverlay: React.FC<TopBarOverlayProps> = ({
   seed,
   depth,
   lang,
+  aesthetic,
   showConditions,
   showTrajectories,
   musicEnabled,
   onChangeLang,
+  onToggleAesthetic,
   onOpenGuide,
   onToggleMusic,
   onToggleConditions,
@@ -90,6 +95,34 @@ export const TopBarOverlay: React.FC<TopBarOverlayProps> = ({
           </h1>
 
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleAesthetic}
+              aria-pressed={aesthetic === 'sketch'}
+              aria-label={
+                aesthetic === 'sketch'
+                  ? ui.topBar.aestheticToVolcanicTitle
+                  : ui.topBar.aestheticToSketchTitle
+              }
+              data-testid="btn-aesthetic-toggle"
+              className={`inline-flex items-center justify-center p-1 min-w-[26px] min-h-[26px] rounded transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d6a25e] ${
+                aesthetic === 'sketch'
+                  ? 'bg-[#c8924a]/22 text-[#f0d3a8] hover:bg-[#c8924a]/32'
+                  : 'text-[#b7b0a3] hover:text-[#f5efe4] hover:bg-[#ede8df]/10'
+              }`}
+              title={
+                aesthetic === 'sketch'
+                  ? ui.topBar.aestheticToVolcanicTitle
+                  : ui.topBar.aestheticToSketchTitle
+              }
+            >
+              {aesthetic === 'sketch' ? (
+                <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={onToggleMusic}

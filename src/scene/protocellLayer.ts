@@ -13,7 +13,13 @@ import type { ProceduralTextureSet } from './textures';
 
 export interface ProtocellLayerHandle {
   group: THREE.Group;
-  update: (state: SimulationState, elapsed: number, weight: number, focusedPond: PondId) => void;
+  update: (
+    state: SimulationState,
+    elapsed: number,
+    weight: number,
+    focusedPond: PondId,
+    isSketch?: boolean,
+  ) => void;
   dispose: () => void;
 }
 
@@ -60,6 +66,9 @@ export function createProtocellLayer(textures: ProceduralTextureSet): ProtocellL
   floorGeo.computeVertexNormals();
   disposables.push(floorGeo);
 
+  const floorUniforms = {
+    uEdgeBgColor: { value: new THREE.Color('#161b1e') },
+  };
   const floorMat = new THREE.MeshStandardMaterial({
     color: '#5a5246',
     map: textures.sinterColor,
@@ -72,16 +81,17 @@ export function createProtocellLayer(textures: ProceduralTextureSet): ProtocellL
     depthWrite: true,
   });
   floorMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uEdgeBgColor = floorUniforms.uEdgeBgColor;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying float vFloorRad;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloorRad = length(transformed.xz);');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vFloorRad;')
+      .replace('#include <common>', '#include <common>\nvarying float vFloorRad;\nuniform vec3 uEdgeBgColor;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
          float edgeBlend = smoothstep(9.5, 16.5, vFloorRad);
-         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.086, 0.106, 0.118), edgeBlend);`,
+         diffuseColor.rgb = mix(diffuseColor.rgb, uEdgeBgColor, edgeBlend);`,
       );
   };
   disposables.push(floorMat);
@@ -290,10 +300,12 @@ export function createProtocellLayer(textures: ProceduralTextureSet): ProtocellL
     elapsed: number,
     weight: number,
     focusedPond: PondId,
+    isSketch = false,
   ) => {
     group.visible = weight > 0.02;
     if (!group.visible) return;
 
+    floorUniforms.uEdgeBgColor.value.set(isSketch ? '#f5f1e6' : '#161b1e');
     const { env, protocells, polymers } = state;
     const smoothW = weight * weight * (3 - 2 * weight);
     const polymerMap = new Map(polymers.map((p) => [p.id, p]));

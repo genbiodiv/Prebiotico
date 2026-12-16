@@ -10,6 +10,8 @@ export type ExplanationDepth = 'simple' | 'process' | 'technical';
 
 export type Language = 'en' | 'es';
 
+export type VisualAesthetic = 'sketch' | 'volcanic';
+
 export type PondId = 'phosphate-terrace' | 'amphiphile-basin' | 'peptide-clay' | 'primordial-sea';
 
 export type TrajectoryStatus =
