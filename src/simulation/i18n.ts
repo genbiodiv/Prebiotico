@@ -54,6 +54,12 @@ export interface UiStrings {
     aestheticVolcanic: string;
     aestheticToVolcanicTitle: string;
     aestheticToSketchTitle: string;
+    fullscreenEnter: string;
+    fullscreenEnterTitle: string;
+    fullscreenExit: string;
+    fullscreenExitTitle: string;
+    readme: string;
+    readmeTitle: string;
   };
   counter: {
     ariaLabel: string;
@@ -126,6 +132,22 @@ export interface UiStrings {
   canvasAria: string;
   scaleLabels: Record<ScaleRegime, string>;
   splash: SplashCopy;
+  credits: {
+    line: string;
+    openReadme: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    downloadReadme: string;
+    closeAria: string;
+    authorLabel: string;
+    authorValue: string;
+    courseLabel: string;
+    courseValue: string;
+    institutionLabel: string;
+    institutionValue: string;
+    referenceLabel: string;
+    referenceValue: string;
+  };
 }
 
 const UI_EN: UiStrings = {
@@ -168,6 +190,12 @@ const UI_EN: UiStrings = {
     aestheticVolcanic: 'Volcanic 3D',
     aestheticToVolcanicTitle: 'Switch to volcanic 3D aesthetic',
     aestheticToSketchTitle: 'Switch to blue ink on squared paper aesthetic',
+    fullscreenEnter: 'Fullscreen exploration',
+    fullscreenEnterTitle: 'Fullscreen mode without controls (F)',
+    fullscreenExit: 'Exit',
+    fullscreenExitTitle: 'Show controls and exit fullscreen (Esc / F)',
+    readme: 'README & Credits',
+    readmeTitle: 'Read full documentation (README) and credits',
   },
   counter: {
     ariaLabel: 'Live protocell and marine cell counter',
@@ -290,7 +318,23 @@ const UI_EN: UiStrings = {
       'Scientific transparency: every note distinguishes experimentally demonstrated physics and chemistry from hypothetical evolutionary transitions. Life is never guaranteed—too much heat, UV, salinity, or oxygen can quiet every pond again.',
     depthPrompt: 'Explanation depth',
     enterCta: 'Begin the Journey',
-    shortcutsHint: 'Drag to orbit · Scroll to zoom · Space to play/pause · Keys 1–5 for scales',
+    shortcutsHint: 'Drag to orbit · Scroll to zoom · Space to play/pause · Keys 1–5 · F fullscreen',
+  },
+  credits: {
+    line: 'Developed by Rafik Neme using Google AI Studio · Biology / Evolutionary Biology, Universidad del Norte, Barranquilla, 2026.',
+    openReadme: 'README & Credits',
+    modalTitle: 'Documentation (README) & Credits',
+    modalSubtitle: 'Model explanations, simulation controls, and academic attribution',
+    downloadReadme: 'Download README.md',
+    closeAria: 'Close documentation and credits',
+    authorLabel: 'Developed by',
+    authorValue: 'Rafik Neme (using Google AI Studio)',
+    courseLabel: 'Course',
+    courseValue: 'Biología / Biología Evolutiva',
+    institutionLabel: 'Institution',
+    institutionValue: 'Universidad del Norte · Barranquilla, Colombia · 2026',
+    referenceLabel: 'Model reference',
+    referenceValue: 'Damer, B. & Deamer, D. (2020), Astrobiology 20(4): 429–452',
   },
 };
 
@@ -334,6 +378,12 @@ const UI_ES: UiStrings = {
     aestheticVolcanic: 'Volcánico 3D',
     aestheticToVolcanicTitle: 'Cambiar a estética volcánica 3D',
     aestheticToSketchTitle: 'Cambiar a boceto en tinta azul sobre papel cuadriculado',
+    fullscreenEnter: 'Pantalla completa sin controles',
+    fullscreenEnterTitle: 'Modo pantalla completa sin controles para explorar (F)',
+    fullscreenExit: 'Salir',
+    fullscreenExitTitle: 'Mostrar controles y salir de pantalla completa (Esc / F)',
+    readme: 'README y créditos',
+    readmeTitle: 'Leer documentación completa (README) y créditos',
   },
   counter: {
     ariaLabel: 'Contador de protocélulas y células marinas en vivo',
@@ -456,7 +506,23 @@ const UI_ES: UiStrings = {
       'Honestidad científica: cada nota distingue entre procesos físicos y químicos comprobados en laboratorio y transiciones evolutivas aún hipotéticas. La vida nunca está garantizada: demasiado calor, UV, salinidad u oxígeno puede dejar las pozas en silencio otra vez.',
     depthPrompt: 'Nivel de explicación',
     enterCta: 'Empezar el recorrido',
-    shortcutsHint: 'Arrastra para rotar · Rueda para zoom · Espacio para reproducir/pausar · Teclas 1–5 para escalas',
+    shortcutsHint: 'Arrastra para rotar · Rueda para zoom · Espacio para reproducir/pausar · Teclas 1–5 · F pantalla completa',
+  },
+  credits: {
+    line: 'Desarrollado usando Google AI Studio por Rafik Neme · Curso de Biología / Biología Evolutiva, Universidad del Norte, Barranquilla, 2026.',
+    openReadme: 'README y créditos',
+    modalTitle: 'Documentación (README) y créditos',
+    modalSubtitle: 'Explicación completa del modelo, controles de simulación y créditos académicos',
+    downloadReadme: 'Descargar README.md',
+    closeAria: 'Cerrar documentación y créditos',
+    authorLabel: 'Desarrollado por',
+    authorValue: 'Rafik Neme (usando Google AI Studio)',
+    courseLabel: 'Curso',
+    courseValue: 'Biología / Biología Evolutiva',
+    institutionLabel: 'Institución',
+    institutionValue: 'Universidad del Norte · Barranquilla, Colombia · 2026',
+    referenceLabel: 'Referencia del modelo',
+    referenceValue: 'Damer, B. y Deamer, D. (2020), Astrobiology 20(4): 429–452',
   },
 };
 

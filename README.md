@@ -4,6 +4,8 @@ An interactive, state-driven 3D scientific simulator of **Bruce Damer and David 
 
 Built as an explorable mental model of how lifeless volcanic geology, rainstorms, geothermal heat, and repeated wet–dry cycles could drive prebiotic chemistry from simple abiotic molecules toward compartmentalized protocells—and how harsh planetary conditions can just as easily erase them.
 
+> **Créditos / Credits:** Desarrollado por **Rafik Neme** usando Google AI Studio para los cursos de **Biología / Biología Evolutiva**, **Universidad del Norte**, Barranquilla, Colombia (2026).
+
 ---
 
 ## Table of Contents
@@ -154,13 +156,17 @@ Changing the depth updates scale annotations, cycle recaps, live event notes, po
 ## 10. Interface Panels, URL Parameters & Controls
 
 ### UI Facilities
-- **Welcome / Mental-Model Splash Screen**: Introduces Bruce Damer's Hot Spring Hypothesis mental model with a 3-step exploration guide, language toggle (`English | Español`), explanation depth selector, and epistemic note. Re-open anytime via the **`?`** button in the top bar.
-- **Top HUD Bar**: Displays title, live geological telemetry (`Cycle`, `Phase`, `°C`, `pH`, `CO₂`, `O₂`, `Sea Δz`), calibrated scale bar, `EN | ES` toggle, `?` Guide button, and drawers for **Conditions**, **Notes**, and **Seeds**.
+- **Welcome / Mental-Model Splash Screen**: Introduces Bruce Damer & David Deamer's Hot Spring Hypothesis mental model with a 3-step exploration guide, aesthetic switcher (`Volcánico 3D | Tinta y papel`), language toggle (`English | Español`), explanation depth selector, academic credits, and direct access to this README. Re-open anytime via the **`?`** button in the top bar.
+- **Alternative Notebook Sketch Aesthetic**: Switch instantaneously between the dark Hadean **Volcanic 3D** view (default) and a **Dark-Blue Ink on Squared Graph Paper** field-notebook rendering across all five 3D scales and the entire HUD.
+- **Minimalist Generative Ambient Music** (`M` key): Mobile-safe procedural D-Lydian harmonic pad and sparse chimes designed for glitch-free playback on phones and desktops.
+- **Distraction-Free Fullscreen Exploration** (`F` key): Hides all interface controls (and activates browser fullscreen when supported) so you can orbit and zoom across every scale unobstructed.
+- **Top HUD Bar**: Displays title, live geological telemetry (`Cycle`, `Phase`, `°C`, `H₂O`, `CO₂`, `O₂`, `Sea Δz`), calibrated scale bar, aesthetic toggle, music toggle, fullscreen toggle, README & credits viewer, `?` Guide button, `EN | ES` toggle, and drawers for **Conditions** and **Experiments**.
 - **Notes Panel** (`A` key): Two tabs—**Scale Notes** (context-sensitive annotation for the active scale, phase, and stage) and **Cycle Recap** (live 5-stage milestone progress tracker with one-click cycle jump, quantitative metrics, and live cycle event log).
-- **Bottom Control Dock** (`H` key to hide/show): Collapsible progression strip, depth switcher, reversible playback transport (`Rewind`, `Play/Pause`, `Fast-Forward`, `0.25×`–`6×`), continuous cycle scrubber, and 5 logarithmic scale presets.
+- **Bottom Control Dock** (`H` key to hide/show): Collapsible progression strip, depth switcher, reversible playback transport (`Rewind`, `Play/Pause`, `Fast-Forward`, `0.5×`–`6×`), continuous cycle scrubber, and 5 logarithmic scale presets.
 
 ### URL Query Parameters
 - `?lang=es` or `?lang=en` — Launch directly in Spanish or English.
+- `?style=volcanic` or `?style=sketch` — Launch directly in Volcanic 3D or Blue Ink on Squared Paper mode.
 - `?autostart=1` — Skip the welcome splash screen and begin live playback immediately.
 
 ### Keyboard, Mouse & Touch Controls
@@ -174,12 +180,14 @@ Changing the depth updates scale annotations, cycle recaps, live event notes, po
 | `1` – `5` | Jump directly to Volcanic Island, Pond, Mineral, Protocells, or Molecules scale |
 | `+` / `-` or `W` / `S` | Smoothly zoom in / out across scales |
 | `Q` / `E` | Rotate camera orbit left / right |
+| `F` | Toggle distraction-free fullscreen exploration mode |
+| `M` | Toggle generative ambient music |
 | `A` | Toggle Scientific Notes & Cycle Recap panel |
 | `C` | Toggle Conditions & Ponds panel |
 | `L` | Cycle Explanation Depth (`Simple → Process → Molecular`) |
 | `H` | Collapse / expand the Bottom Control Dock |
 | `R` | Reset camera orientation and return focus to Central Amphiphile Basin |
-| `Esc` | Close open drawers (or dismiss the Splash Screen) |
+| `Esc` | Exit fullscreen, close README/drawers, or dismiss the Splash Screen |
 
 ---
 
@@ -235,6 +243,10 @@ npm run build
 ```
 
 ---
+
+### Credits & Academic Attribution
+
+- **Author & Course**: Developed by **Rafik Neme** using **Google AI Studio** for the **Biología / Biología Evolutiva** courses, **Universidad del Norte**, Barranquilla, Colombia (2026).
 
 ### Scientific Reference
 

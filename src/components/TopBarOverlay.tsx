@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, FlaskConical, HelpCircle, PenTool, Thermometer, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Flame, FlaskConical, HelpCircle, Maximize2, PenTool, Thermometer, Volume2, VolumeX } from 'lucide-react';
 import { formatEpisodeLabel } from '../simulation/annotations';
 import { getScalePresetLabel, getUiStrings } from '../simulation/i18n';
 import type { ScaleBarReadout } from '../simulation/scales';
@@ -25,6 +25,8 @@ interface TopBarOverlayProps {
   musicEnabled: boolean;
   onChangeLang: (next: Language) => void;
   onToggleAesthetic: () => void;
+  onEnterFullscreen: () => void;
+  onOpenReadme: () => void;
   onOpenGuide: () => void;
   onToggleMusic: () => void;
   onToggleConditions: () => void;
@@ -51,6 +53,8 @@ export const TopBarOverlay: React.FC<TopBarOverlayProps> = ({
   musicEnabled,
   onChangeLang,
   onToggleAesthetic,
+  onEnterFullscreen,
+  onOpenReadme,
   onOpenGuide,
   onToggleMusic,
   onToggleConditions,
@@ -141,6 +145,28 @@ export const TopBarOverlay: React.FC<TopBarOverlayProps> = ({
               ) : (
                 <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onEnterFullscreen}
+              aria-label={ui.topBar.fullscreenEnter}
+              data-testid="btn-fullscreen-enter"
+              className="inline-flex items-center justify-center p-1 min-w-[26px] min-h-[26px] text-[#b7b0a3] hover:text-[#f5efe4] hover:bg-[#ede8df]/10 rounded transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d6a25e]"
+              title={ui.topBar.fullscreenEnterTitle}
+            >
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenReadme}
+              aria-label={ui.topBar.readme}
+              data-testid="btn-readme"
+              className="inline-flex items-center justify-center p-1 min-w-[26px] min-h-[26px] text-[#b7b0a3] hover:text-[#f5efe4] hover:bg-[#ede8df]/10 rounded transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d6a25e]"
+              title={ui.topBar.readmeTitle}
+            >
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
 
             <button

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Minimize2 } from 'lucide-react';
 import { AmbientMusicEngine } from './audio/ambientEngine';
 import { AnnotationPanel } from './components/AnnotationPanel';
 import { BottomControlDock } from './components/BottomControlDock';
 import { ConditionsPanel } from './components/ConditionsPanel';
 import { ProtocellCounter } from './components/ProtocellCounter';
+import { ReadmeModal } from './components/ReadmeModal';
 import { SplashScreen } from './components/SplashScreen';
 import { TopBarOverlay } from './components/TopBarOverlay';
 import { TrajectoryDrawer } from './components/TrajectoryDrawer';
@@ -142,7 +144,10 @@ export default function App() {
   const [showAnnotations, setShowAnnotations] = useState<boolean>(false);
   const [showConditions, setShowConditions] = useState<boolean>(false);
   const [showTrajectories, setShowTrajectories] = useState<boolean>(false);
+  const [showReadme, setShowReadme] = useState<boolean>(false);
   const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  const [isFullscreenExplore, setIsFullscreenExplore] = useState<boolean>(false);
+  const nativeFullscreenActiveRef = useRef<boolean>(false);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
   const [aesthetic, setAesthetic] = useState<VisualAesthetic>(loadInitialAesthetic);
   const [depth, setDepth] = useState<ExplanationDepth>(loadInitialDepth);
@@ -169,6 +174,64 @@ export default function App() {
       }
       return next;
     });
+  }, []);
+
+  const handleEnterFullscreen = useCallback(() => {
+    setShowAnnotations(false);
+    setShowConditions(false);
+    setShowTrajectories(false);
+    setIsFullscreenExplore(true);
+
+    try {
+      const rootEl = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      if (!document.fullscreenElement) {
+        const req = rootEl.requestFullscreen?.() ?? rootEl.webkitRequestFullscreen?.();
+        if (req && typeof (req as Promise<void>).then === 'function') {
+          (req as Promise<void>)
+            .then(() => {
+              nativeFullscreenActiveRef.current = true;
+            })
+            .catch(() => {
+              // Sandboxed iframe or mobile Safari — keep clean UI-free full-viewport exploration
+            });
+        }
+      }
+    } catch {
+      // Fallback to UI-free full-viewport exploration
+    }
+  }, []);
+
+  const handleExitFullscreen = useCallback(() => {
+    setIsFullscreenExplore(false);
+    nativeFullscreenActiveRef.current = false;
+    try {
+      const doc = document as Document & {
+        webkitExitFullscreen?: () => Promise<void> | void;
+      };
+      if (doc.fullscreenElement) {
+        const exit = doc.exitFullscreen?.() ?? doc.webkitExitFullscreen?.();
+        if (exit && typeof (exit as Promise<void>).catch === 'function') {
+          (exit as Promise<void>).catch(() => {
+            // Ignore exit fullscreen errors
+          });
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && nativeFullscreenActiveRef.current) {
+        nativeFullscreenActiveRef.current = false;
+        setIsFullscreenExplore(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
   }, []);
 
   const handleChangeDepth = useCallback((next: ExplanationDepth) => {
@@ -469,9 +532,20 @@ export default function App() {
       } else if (e.key === '-' || e.key === '_' || e.key === 's' || e.key === 'S') {
         handleSetLogScale(latestLogScaleRef.current + 0.45);
       } else if (e.key === 'Escape') {
-        setShowAnnotations(false);
-        setShowConditions(false);
-        setShowTrajectories(false);
+        if (isFullscreenExplore) {
+          handleExitFullscreen();
+        } else {
+          setShowAnnotations(false);
+          setShowConditions(false);
+          setShowTrajectories(false);
+        }
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        if (isFullscreenExplore) {
+          handleExitFullscreen();
+        } else {
+          handleEnterFullscreen();
+        }
       } else if (e.key === 'a' || e.key === 'A') {
         setShowAnnotations((v) => !v);
         setShowConditions(false);
@@ -510,7 +584,15 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showSplash, handleSetLogScale, handleTogglePlay, handleToggleMusic]);
+  }, [
+    showSplash,
+    isFullscreenExplore,
+    handleSetLogScale,
+    handleTogglePlay,
+    handleToggleMusic,
+    handleEnterFullscreen,
+    handleExitFullscreen,
+  ]);
 
   return (
     <main
@@ -526,6 +608,7 @@ export default function App() {
       data-seed={simulationState.seed}
       data-music={musicEnabled ? 'on' : 'off'}
       data-aesthetic={aesthetic}
+      data-fullscreen={isFullscreenExplore ? 'on' : 'off'}
     >
       {/* Dedicated isolated WebGL canvas container (zero React children inside) */}
       <div
@@ -547,7 +630,26 @@ export default function App() {
         </div>
       )}
 
+      {/* Minimal unobtrusive exit pill when exploring in pure fullscreen mode */}
+      {isFullscreenExplore && !showSplash && (
+        <button
+          type="button"
+          onClick={handleExitFullscreen}
+          onWheel={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          data-testid="btn-fullscreen-exit"
+          aria-label={ui.topBar.fullscreenExitTitle}
+          title={ui.topBar.fullscreenExitTitle}
+          className="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0f1114]/72 hover:bg-[#0f1114]/92 border border-[#ede8df]/18 text-[11px] font-medium text-[#ede8df] opacity-55 hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d6a25e]"
+        >
+          <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>{ui.topBar.fullscreenExit}</span>
+        </button>
+      )}
+
       {/* Unified 3-Band Non-Overlapping Perimeter HUD Shell (100% click-through to 3D canvas in center) */}
+      {!isFullscreenExplore && (
       <div
         data-testid="hud-shell"
         className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between gap-2.5 p-3 sm:p-4 overflow-hidden"
@@ -566,6 +668,8 @@ export default function App() {
           musicEnabled={musicEnabled}
           onChangeLang={handleChangeLang}
           onToggleAesthetic={handleToggleAesthetic}
+          onEnterFullscreen={handleEnterFullscreen}
+          onOpenReadme={() => setShowReadme(true)}
           onOpenGuide={handleOpenGuide}
           onToggleMusic={handleToggleMusic}
           onToggleConditions={() => {
@@ -667,6 +771,7 @@ export default function App() {
           onResetCamera={handleResetCamera}
         />
       </div>
+      )}
 
       {showSplash && (
         <SplashScreen
@@ -676,9 +781,12 @@ export default function App() {
           onChangeLang={handleChangeLang}
           onChangeDepth={handleChangeDepth}
           onChangeAesthetic={handleChangeAesthetic}
+          onOpenReadme={() => setShowReadme(true)}
           onEnter={handleEnterFromSplash}
         />
       )}
+
+      {showReadme && <ReadmeModal lang={lang} onClose={() => setShowReadme(false)} />}
     </main>
   );
 }

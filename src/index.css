@@ -113,7 +113,8 @@ input[type='range'].sim-slider::-moz-range-thumb {
 }
 
 /* Squared paper notebook sheet pattern helper */
-[data-aesthetic='sketch'] [data-testid='splash-screen'] {
+[data-aesthetic='sketch'] [data-testid='splash-screen'],
+[data-aesthetic='sketch'] [data-testid='readme-modal'] {
   background-color: rgba(246, 241, 230, 0.78) !important;
   background-image:
     linear-gradient(to right, rgba(64, 114, 182, 0.14) 1px, transparent 1px),
@@ -123,7 +124,7 @@ input[type='range'].sim-slider::-moz-range-thumb {
   background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
 }
 
-/* Paper Note Cards: HUD boxes, Drawers, Dock, Splash Dialog */
+/* Paper Note Cards: HUD boxes, Drawers, Dock, Splash Dialog, README Modal */
 [data-aesthetic='sketch'] [data-testid='hud-shell'] header > div:first-child,
 [data-aesthetic='sketch'] [data-testid='hud-shell'] header > div[aria-label],
 [data-aesthetic='sketch'] [data-testid='protocell-counter'],
@@ -133,7 +134,9 @@ input[type='range'].sim-slider::-moz-range-thumb {
 [data-aesthetic='sketch'] [data-testid='annotation-panel'],
 [data-aesthetic='sketch'] [data-testid='conditions-panel'],
 [data-aesthetic='sketch'] [data-testid='trajectory-drawer'],
-[data-aesthetic='sketch'] [data-testid='splash-screen'] > div {
+[data-aesthetic='sketch'] [data-testid='btn-fullscreen-exit'],
+[data-aesthetic='sketch'] [data-testid='splash-screen'] > div,
+[data-aesthetic='sketch'] [data-testid='readme-modal'] > div {
   background-color: rgba(251, 248, 240, 0.94) !important;
   background-image:
     linear-gradient(to right, rgba(72, 122, 190, 0.085) 1px, transparent 1px),
@@ -205,8 +208,29 @@ input[type='range'].sim-slider::-moz-range-thumb {
 [data-aesthetic='sketch'] p,
 [data-aesthetic='sketch'] label,
 [data-aesthetic='sketch'] button,
-[data-aesthetic='sketch'] span {
+[data-aesthetic='sketch'] span,
+[data-aesthetic='sketch'] li,
+[data-aesthetic='sketch'] td,
+[data-aesthetic='sketch'] th {
   color: #1c3a6e;
+}
+
+[data-aesthetic='sketch'] [data-testid='readme-modal'] strong {
+  color: #0d234d !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='readme-modal'] code {
+  background-color: rgba(22, 68, 145, 0.1) !important;
+  color: #123670 !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='readme-modal'] pre {
+  background-color: rgba(242, 237, 224, 0.85) !important;
+  border-color: rgba(20, 52, 106, 0.28) !important;
+}
+
+[data-aesthetic='sketch'] [data-testid='readme-modal'] blockquote {
+  border-left-color: #16448c !important;
 }
 
 /* Subtle ink hierarchy for secondary & muted captions */
